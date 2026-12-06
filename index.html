@@ -77,9 +77,9 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
 <body>
 <header>
  <div class="brand">◈ <span>SWAP</span> CALENDAR <span class="pill">PERSONAL</span></div>
- <div class="hero-top"><div><div class="hero-label" id="heroLabel">今月</div><div class="hero-total" id="heroMonth">¥0</div><button class="helpbtn" id="helpBtn" type="button">数字の見かた ⓘ</button></div><div class="hero-fc"><small>月末見込み</small><strong id="heroForecast">¥0</strong></div></div>
+ <div class="hero-top"><div><div class="hero-label" id="heroLabel">今月</div><div class="hero-total" id="heroMonth">¥0</div><button class="helpbtn" id="helpBtn" type="button">数字の見かた ⓘ</button></div><div class="hero-fc"><small>付与スワップ月末見込み（未確定）</small><strong id="heroForecast">¥0</strong></div></div>
  <div class="goal" id="heroGoal"></div>
- <div class="hero3"><div class="k k-swap"><small>スワップ（付与分）</small><strong id="heroSwap">¥0</strong></div><div class="k k-gain"><small>決済益</small><strong id="heroGain">¥0</strong></div><div class="k"><small>保有建玉</small><strong id="heroPositions">0件</strong></div></div>
+ <div class="hero3"><div class="k k-swap"><small>付与スワップ</small><strong id="heroSwap">¥0</strong></div><div class="k k-gain"><small>決済益（確定）</small><strong id="heroGain">¥0</strong></div><div class="k"><small>保有建玉</small><strong id="heroPositions">0件</strong></div></div>
  <div class="hero-year" id="heroYearLine"></div>
  <div class="acct" id="heroAcct"></div>
 </header>
@@ -99,7 +99,7 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
  </div>
  <div class="card">
   <h2 id="selectedTitle">選択日の内訳</h2>
-  <div class="tri"><div class="k k-swap"><small>スワップ</small><b id="selSwap">¥0</b></div><div class="k k-gain"><small>決済益</small><b id="selGain">¥0</b></div><div class="k k-all"><small>合算</small><b id="selectedTotal">¥0</b></div></div>
+  <div class="tri" style="grid-template-columns:1fr 1fr"><div class="k k-swap"><small>付与スワップ（未確定）</small><b id="selSwap">¥0</b></div><div class="k k-gain"><small>決済益（確定）</small><b id="selGain">¥0</b></div><div class="k k-all" style="display:none"><small>合算</small><b id="selectedTotal">¥0</b></div></div>
   <div id="selectedBreakdown"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
   <h3>日別の実績損益を直接入力</h3>
@@ -178,7 +178,7 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
   <label style="display:flex;gap:8px;align-items:center;margin-top:10px;text-transform:none"><input type="checkbox" id="uiCompact" style="width:auto;min-height:0"> コンパクト表示（余白・文字を小さく）</label>
   <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" id="uiHints" style="width:auto;min-height:0"> 説明文を隠す</label>
   <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" id="uiHeader" style="width:auto;min-height:0"> 上部の集計を小さくする（合計のみ表示）</label>
-  <label>月間スワップ目標（円・空欄で非表示）</label><input type="number" id="uiGoal" step="1000" placeholder="例：200000">
+  <label>付与スワップの月間目標（円・空欄で非表示）</label><input type="number" id="uiGoal" step="1000" placeholder="例：200000">
   <div class="muted" style="margin-top:6px">各カードの見出しをタップすると、折りたたみ・展開できます（状態は保存されます）。</div>
  </div>
  <div class="card">
@@ -267,7 +267,7 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v34 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v35 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -381,7 +381,7 @@ function estimatedCarryBeforeSettlement(s){
  }
  return total;
 }
-function settlementSwapContribution(s){if(s.recordOnly)return Number(s.swap||0);return Number(s.swap||0)-estimatedCarryBeforeSettlement(s)}
+function settlementSwapContribution(s){return Number(s.swap||0)}
 function monthActualSwap(m){
  const cutoff=today();
  return monthDays(m).filter(d=>d<=cutoff).reduce((a,d)=>a+daily(d),0)
@@ -578,9 +578,9 @@ function eqNow(){const m=db.margin||{};if(m.equity==null||m.equity===''||!Number
 function lcBuffer(){const m=db.margin||{},e=eqNow(),lc=Number(m.losscut)>0?Number(m.losscut):Number(m.required);if(e==null||!(lc>0))return null;return {buf:e-lc,eq:e,lc}}
 function lcText(b,p,s,q,ex){const L=lcBuffer();if(!L||ex==null||!(q>0))return '';if(L.buf<=0)return 'ロスカット水準に到達しています（口座画面で要確認）';const c=toJPY(p.split('/')[1]);if(c==null)return '';const mv=L.buf/(q*c),price=s==='売り'?ex+mv:ex-mv;if(!(price>0))return '';const pct=(price/ex-1)*100;return `ロスカット目安 ${price.toFixed(pairDec(p))}（現在比 ${pct>=0?'+':''}${pct.toFixed(1)}%・この建玉だけが動いた場合の概算）`}
 function renderRisk(){const el=$('riskBanner');if(!el)return;const m=db.margin||{},L=lcBuffer(),rq=Number(m.required);if(!L||!(rq>0)){el.style.display='none';return}const ratio=L.eq/rq*100,al=Number(m.alertLevel)>0?Number(m.alertLevel)/rq*100:200;if(ratio>=al){el.style.display='none';return}el.style.display='block';el.textContent=`有効比率 ${ratio.toFixed(0)}%（アラート基準 ${al.toFixed(0)}%）です。ロスカットまでの余裕は ${money(L.buf)}（現在レート換算）`}
-function renderGoal(){const el=$('heroGoal');if(!el)return;const g=Number(db.ui&&db.ui.goalMonth);if(!(g>0)){el.innerHTML='';return}const mm=currentMonth,T=sumParts([mm]),end=mm+'-'+String(daysIn(mm)).padStart(2,'0'),rem=forecastRange(mm+'-01',end),a=T.swapD,pa=Math.max(0,Math.min(100,a/g*100)),pf=Math.max(0,Math.min(100,(a+rem)/g*100));el.innerHTML=`<div>月間スワップ目標 ${money(g)}　実績 ${money(a)}（${(a/g*100).toFixed(0)}%）／月末見込み ${((a+rem)/g*100).toFixed(0)}%</div><div class="gbar"><i class="f" style="width:${pf}%"></i><i class="a" style="width:${pa}%"></i></div>`}
+function renderGoal(){const el=$('heroGoal');if(!el)return;const g=Number(db.ui&&db.ui.goalMonth);if(!(g>0)){el.innerHTML='';return}const mm=currentMonth,T=sumParts([mm]),end=mm+'-'+String(daysIn(mm)).padStart(2,'0'),rem=forecastRange(mm+'-01',end),a=T.swapD,pa=Math.max(0,Math.min(100,a/g*100)),pf=Math.max(0,Math.min(100,(a+rem)/g*100));el.innerHTML=`<div>付与スワップの月間目標 ${money(g)}　実績 ${money(a)}（${(a/g*100).toFixed(0)}%）／月末見込み ${((a+rem)/g*100).toFixed(0)}%</div><div class="gbar"><i class="f" style="width:${pf}%"></i><i class="a" style="width:${pa}%"></i></div>`}
 function yieldLine(y){const dep=Number(db.margin&&db.margin.deposit);return dep>0&&y?`<div style="margin:6px 0"><b>年利換算 ${(y/dep*100).toFixed(1)}%</b> <small class="muted">（今後365日のスワップ予測 ÷ 預託証拠金。目安）</small></div>`:''}
-function chartSvg(rows){const W=360,H=150,pl=8,pr=8,pt=16,pb=22,n=rows.length,bw=(W-pl-pr)/n,max=Math.max(1,...rows.map(r=>Math.max(0,r.a||0)+Math.max(0,r.f))),sc=v=>(H-pt-pb)*v/max;let g='';rows.forEach((r,i)=>{const x=pl+i*bw+bw*.15,w=bw*.7,ha=sc(Math.max(0,r.a||0)),hf=sc(Math.max(0,r.f)),ya=H-pb-ha;if(ha>0)g+=`<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${ha.toFixed(1)}" rx="2" fill="#0f9d7a"/>`;if(hf>0)g+=`<rect x="${x.toFixed(1)}" y="${(ya-hf).toFixed(1)}" width="${w.toFixed(1)}" height="${hf.toFixed(1)}" rx="2" fill="#c98a1a" opacity=".6"/>`;const tot=Math.max(0,r.a||0)+Math.max(0,r.f);if(tot>0)g+=`<text x="${(x+w/2).toFixed(1)}" y="${(ya-hf-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="currentColor">${Math.round(tot/1000)}</text>`;g+=`<text x="${(x+w/2).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${Number(r.m.slice(5))}</text>`});return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="月別スワップのグラフ">${g}</svg><div class="muted" style="font-size:11px"><i class="dot d-swap"></i>実績　<i class="dot" style="background:#c98a1a"></i>見込み（単位：千円）</div>`}
+function chartSvg(rows){const W=360,H=160,pl=8,pr=8,pt=16,pb=22,n=rows.length,bw=(W-pl-pr)/n,P=v=>Math.max(0,v||0),pos=r=>P(r.g)+P(r.s)+P(r.f),mp=Math.max(1,...rows.map(pos)),mn=Math.max(0,...rows.map(r=>-Math.min(0,r.g||0))),tot=mp+mn,ch=H-pt-pb,y0=pt+ch*mp/tot,sc=v=>ch*v/tot;let g='';rows.forEach((r,i)=>{const x=pl+i*bw+bw*.15,w=bw*.7;let up=y0;const seg=(v,col,op)=>{if(v>0){const h=sc(v);up-=h;g+=`<rect x="${x.toFixed(1)}" y="${up.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"${op?` opacity="${op}"`:''}/>`}};seg(P(r.g),'#0f9d7a');seg(P(r.s),'#5aa9c9',.75);seg(P(r.f),'#c98a1a',.6);const ng=Math.min(0,r.g||0);if(ng<0)g+=`<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${sc(-ng).toFixed(1)}" rx="2" fill="#d64545"/>`;if(r.g)g+=`<text x="${(x+w/2).toFixed(1)}" y="${(r.g>=0?up-3:y0-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="currentColor">${Math.round(r.g/1000)}</text>`;g+=`<text x="${(x+w/2).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${Number(r.m.slice(5))}</text>`});return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="月別の確定損益のグラフ">${g}</svg><div class="muted" style="font-size:11px"><i class="dot" style="background:#0f9d7a"></i>確定（決済益）　<i class="dot" style="background:#5aa9c9"></i>付与スワップ（未確定）　<i class="dot" style="background:#c98a1a"></i>見込み　数字は確定額（千円）</div>`}
 let rateHistOpen=false;
 function rateTools(G){if(!G.length)return '<p class="muted">登録済みの単価はありません。</p>';const old=G.filter(g=>!g.latest).length;if(!old)return '';return `<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><button class="secondary" data-rt="toggle" style="padding:4px 10px;font-size:12px">過去の単価 ${old}件を${rateHistOpen?'隠す':'表示'}</button><button class="secondary" data-rt="dedupe" style="padding:4px 10px;font-size:12px">同じ値の重複を整理</button><button class="danger" data-rt="prune" style="padding:4px 10px;font-size:12px">最新以外を削除</button></div>`}
 function rateTool(k){if(k==='toggle'){rateHistOpen=!rateHistOpen;renderSettings();return}
@@ -635,18 +635,17 @@ function calReconcile(days,sums){const warn=[],bnd=t=>t.ap?(t.v>=0?[t.v,t.v+99]:
 let importBackup=null;
 function showModal(id,html){let ov=document.getElementById(id);if(ov)ov.remove();ov=document.createElement('div');ov.id=id;ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';ov.innerHTML=`<div class="card" style="width:100%;max-width:440px;max-height:86vh;overflow:auto;margin:0">${html}<button id="${id}Close" style="width:100%;margin-top:12px">閉じる</button></div>`;document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove()};$(id+'Close').onclick=()=>ov.remove();return ov}
 function openHelp(){const P=positionPnlNow(),S=unrealizedSwapNow(),v=id=>$(id)?$(id).textContent:'—';showModal('helpModal',`<h2 style="cursor:default">数字の見かた</h2><dl class="hlp">
-<dt>合算 <span class="muted">${esc(v('heroMonth'))}</span></dt><dd>今月の「スワップ（付与分）」＋「決済益」。確定した分だけの合計で、含み損益は入っていません。</dd>
-<dt>スワップ（付与分） <span class="muted">${esc(v('heroSwap'))}</span></dt><dd>今月に付与された日次スワップの合計。実績を入力した日は実績、未入力の日は「保有数量×単価×付与日数」の推定です。</dd>
-<dt>決済益 <span class="muted">${esc(v('heroGain'))}</span></dt><dd>決済して確定した損益。為替差損益に、溜まっていた未決済スワップが決済で確定した分（取引カレンダーの「スワップ損益」）を足したものです。</dd>
-<dt>未決済スワップ（累計） <span class="muted">${S?money(S.v):'—'}</span></dt><dd>建玉に溜まっている、まだ確定していないスワップの累計。月をまたいで続き、決済すると確定します。今月の「スワップ（付与分）」はこの一部（今月分）を含むので、足し算はしません。</dd>
+<dt>確定合算 <span class="muted">${esc(v('heroMonth'))}</span></dt><dd>利益確定した分だけの合計（決済益）です。為替差損が出ると未決済のスワップは相殺されるため、付与スワップや含み損益は入れていません。</dd>
+<dt>決済益（確定） <span class="muted">${esc(v('heroGain'))}</span></dt><dd>決済して確定した損益。為替差損益に、溜まっていた未決済スワップが決済で確定した分（取引カレンダーの「スワップ損益」）を足したものです。スワップ振替などで確定したスワップは、日別の実績入力で「その他」に入れると含められます。</dd>
+<dt>付与スワップ（未確定） <span class="muted">${esc(v('heroSwap'))}</span></dt><dd>今月に付与された日次スワップ。実績を入力した日は実績、未入力の日は「保有数量×単価×付与日数」の推定です。決済するまで確定しないので、合算には入れません。</dd>
+<dt>未決済スワップ（累計） <span class="muted">${S?money(S.v):'—'}</span></dt><dd>建玉に溜まっている、まだ確定していないスワップの累計。月をまたいで続き、決済すると確定します（今月の付与スワップはこの一部を含むので、足し算はしません）。</dd>
 <dt>ポジション損益 <span class="muted">${P?money(P.v):'—'}</span></dt><dd>建玉の為替の含み損益（現在レートと平均建値）。口座の値を基準に、現在レートで更新します。</dd>
 <dt>差引益 <span class="muted">${P&&S?money(P.v+S.v):'—'}</span></dt><dd>ポジション損益＋未決済スワップ。いま全部決済した場合の目安（口座の含み損益）です。</dd>
-<dt>月末見込み <span class="muted">${esc(v('heroForecast'))}</span></dt><dd>今月の合算＋残りの日の予測スワップ（別枠・黄色の斜体）。</dd></dl>`)}
+<dt>付与スワップ月末見込み <span class="muted">${esc(v('heroForecast'))}</span></dt><dd>付与スワップの今月の実績＋残りの日の予測（別枠・黄色の斜体）。未確定の見込みで、合算には入れません。</dd></dl>`)}
 function dataChecks(){const out=[],t=today(),m=db.margin||{},held=[];for(const b of db.brokers)for(const p of db.pairs)for(const s of ['売り','買い']){const q=holding(b,p,s,t);if(q>0)held.push({b,p,s,q})}
  if(held.length&&m.asOfTs){const days=Math.floor((Date.now()-Number(m.asOfTs))/864e5);if(days>=3)out.push({lv:'warn',msg:`口座データが${days}日前の内容です`,sub:'損益・ロスカット余裕が古い可能性があります。取引タブの一括取り込みで更新してください。'})}
  for(const h of held){if(!rateAt(h.b,h.p,h.s,t))out.push({lv:'warn',msg:`スワップ単価が未登録：${h.p} ${h.s}`,sub:'この建玉は予測・見込みに含まれません。設定タブの単価登録、またはスワップ表の取り込みで登録してください。'});if(quoteOf(h.p,h.s==='売り'?'ask':'bid')==null)out.push({lv:'info',msg:`現在レートが未登録：${h.p}`,sub:'評価損益に含まれません（レートの取り込みで解消します）。'})}
- const cal=db.settlements.filter(x=>x.calImport),months=[...new Set(cal.map(x=>x.date.slice(0,7)))];
- for(const mm of months){const sw=db.dailyEntries.filter(e=>e.type==='swap'&&e.date.startsWith(mm)).reduce((a,e)=>a+Number(e.amount||0),0);if(sw)out.push({lv:'warn',msg:`${mm.replace('-','年')}月：日次スワップ（付与分）の実績と、取引カレンダー取込のスワップが両方あります`,sub:`日次の実績 ${money(sw)}。取引カレンダーのスワップは、溜まっていた未決済スワップが決済で確定した分なので、同じスワップを日次で入力済みだと二重に数えます。確認してください。`})}
+ const cal=db.settlements.filter(x=>x.calImport);
  for(const x of cal){const dup=db.settlements.filter(y=>!y.calImport&&y.date===x.date);if(dup.length)out.push({lv:'warn',msg:`${x.date}：取引カレンダー取込と手入力の決済記録が同じ日にあります`,sub:`手入力 ${money(dup.reduce((a,y)=>a+Number(y.fx||0)+Number(y.swap||0),0))}／取込 ${money(Number(x.fx||0)+Number(x.swap||0))}。重複の可能性があります。`})}
  {const mm=t.slice(0,7),miss=[];for(let d=new Date(mm+'-01T12:00:00');;d.setDate(d.getDate()+1)){const ds=d.toLocaleDateString('en-CA');if(ds>=t)break;const w=d.getDay();if(w===0||w===6)continue;const any=db.brokers.some(b=>db.pairs.some(p=>['売り','買い'].some(s=>holding(b,p,s,ds)>0)));if(!any)continue;if(db.dailyEntries.some(e=>e.date===ds&&e.type==='swap'))continue;if(db.pairs.every(p=>multiplier(p,ds)===0))continue;miss.push(ds)}
   if(miss.length)out.push({lv:'info',msg:`今月、スワップの実績が未入力の平日が${miss.length}日あります`,sub:`推定値（単価×付与日数）で計算中です：${miss.slice(0,4).map(x=>x.slice(5).replace('-','/')).join('、')}${miss.length>4?' ほか':''}。カレンダーの日付をタップして実績を入力すると正確になります。`})}
@@ -742,20 +741,20 @@ function renderAnalysis(){
  let selected=period==='month'?currentMonth:null;
  const periodMonths=period==='month'?[selected]:period==='year'?months:allMonths();
  const T=sumParts(periodMonths),col=v=>v>=0?'positive':'negative';
- $('summary').innerHTML=`<div class="tri"><div class="k k-swap"><small>スワップ</small><b class="${col(T.swapD)}">${money(T.swapD)}</b></div><div class="k k-gain"><small>決済益</small><b class="${col(T.gain)}">${money(T.gain)}</b></div><div class="k k-all"><small>合算</small><b class="${col(T.net)}">${money(T.net)}</b></div></div><p class="muted" style="margin:6px 0 0">本日までの実績。将来日の予測は含みません。</p>`;
+ $('summary').innerHTML=`<div class="tri" style="grid-template-columns:1fr 1fr"><div class="k k-gain"><small>確定合算（決済益）</small><b class="${col(T.gain)}">${money(T.gain)}</b></div><div class="k k-swap"><small>付与スワップ（未確定）</small><b class="${col(T.swapD)}">${money(T.swapD)}</b></div></div><p class="muted" style="margin:6px 0 0">合算は利益確定した分（決済益）のみです。付与スワップは、為替差損が出ると相殺されるため含めていません。本日までの実績で、将来日の予測は含みません。</p>`;
  const BR=(cls,l,v,sub,bold)=>`<div class="item row"><span>${cls?`<i class="dot ${cls}"></i>`:''}${bold?'<b>'+l+'</b>':l}${sub?'<br><small class="muted">'+sub+'</small>':''}</span><b class="${col(v)}">${money(v)}</b></div>`;
- $('breakdown').innerHTML=BR('d-swap','スワップ（日次）',T.dSwap,'登録単価×保有数量／日別に入力した実績',true)+BR('d-gain','決済益',T.gain,'',true)+'<div class="sub">'+BR('','為替差損益（決済）',T.sFx)+BR('','決済時のスワップ調整',T.sAdj,'蓄積スワップ − 日次計上済み分')+Object.keys(T.ex).map(k=>BR('',TYPE_LABEL[k]||k,T.ex[k],'日別入力')).join('')+'</div>'+BR('d-all','合算',T.net,'',true);
+ $('breakdown').innerHTML=BR('d-gain','確定合算（決済益）',T.gain,'利益確定した分のみ',true)+'<div class="sub">'+BR('','為替差損益（決済）',T.sFx)+BR('','決済で確定したスワップ',T.sAdj,'未決済スワップが決済で確定した分（蓄積スワップ）')+Object.keys(T.ex).map(k=>BR('',TYPE_LABEL[k]||k,T.ex[k],'日別入力')).join('')+'</div>'+BR('d-swap','付与スワップ（未確定・参考）',T.dSwap,'日次の付与分。合算には含めません');
  const mrows=periodMonths.filter(m=>m<=today().slice(0,7)).map(m=>[m,sumParts([m])]).filter(([m,t])=>Math.round(t.swapD)||Math.round(t.gain));
- $('monthlyBreakdown').innerHTML=mrows.length?`<div class="row muted" style="font-size:11px"><span style="width:50px">月</span><span style="flex:1;text-align:right">スワップ</span><span style="flex:1;text-align:right">決済益</span><span style="flex:1;text-align:right">合算</span></div>`+mrows.map(([m,t])=>`<div class="row" style="font-size:13px;padding:5px 0;border-top:1px solid var(--line)"><span style="width:50px">${m.slice(2).replace('-','/')}</span><span class="${col(t.swapD)}" style="flex:1;text-align:right">${money(t.swapD)}</span><span class="${col(t.gain)}" style="flex:1;text-align:right">${money(t.gain)}</span><b class="${col(t.net)}" style="flex:1;text-align:right">${money(t.net)}</b></div>`).join(''):'<p class="muted">対象期間の実績はありません。</p>';
- const listRows=(arr,f)=>arr.map(n=>({n,t:sumParts(periodMonths,f(n))})).filter(x=>Math.round(x.t.swapD)||Math.round(x.t.gain)).map(x=>`<div class="item"><div class="row"><b>${esc(x.n)}</b><b class="${col(x.t.net)}">${money(x.t.net)}</b></div><small class="muted"><i class="dot d-swap"></i>${money(x.t.swapD)}　<i class="dot d-gain"></i>${money(x.t.gain)}</small></div>`).join('')||'<p class="muted">対象期間の実績はありません。</p>';
+ $('monthlyBreakdown').innerHTML=mrows.length?`<div class="row muted" style="font-size:11px"><span style="width:50px">月</span><span style="flex:1;text-align:right">確定（決済益）</span><span style="flex:1;text-align:right">付与スワップ（未確定）</span></div>`+mrows.map(([m,t])=>`<div class="row" style="font-size:13px;padding:5px 0;border-top:1px solid var(--line)"><span style="width:50px">${m.slice(2).replace('-','/')}</span><b class="${col(t.gain)}" style="flex:1;text-align:right">${money(t.gain)}</b><span class="${col(t.swapD)}" style="flex:1;text-align:right">${money(t.swapD)}</span></div>`).join(''):'<p class="muted">対象期間の実績はありません。</p>';
+ const listRows=(arr,f)=>arr.map(n=>({n,t:sumParts(periodMonths,f(n))})).filter(x=>Math.round(x.t.swapD)||Math.round(x.t.gain)).map(x=>`<div class="item"><div class="row"><b>${esc(x.n)}</b><b class="${col(x.t.gain)}">${money(x.t.gain)}</b></div><small class="muted"><i class="dot d-gain"></i>確定　<i class="dot d-swap"></i>付与スワップ（未確定）${money(x.t.swapD)}</small></div>`).join('')||'<p class="muted">対象期間の実績はありません。</p>';
  $('pairAnalysis').innerHTML=listRows(db.pairs,p=>({pair:p}));
  $('brokerAnalysis').innerHTML=listRows(db.brokers,b=>({broker:b}));
- {const cur=today().slice(0,7);let aSum=0,fSum=0;const rows=months.map(m=>{const isF=m>cur,end=m+'-'+String(daysIn(m)).padStart(2,'0'),fs=isF?m+'-01':(m===cur?tomorrow():null),fc=fs&&fs<=end?forecastRange(fs,end):0;return {m,a:isF?null:monthNet(m),f:fc||0,isF}});rows.forEach(r=>{aSum+=r.a||0;fSum+=r.f});
- const isEmpty=r=>!r.isF&&!Math.round(r.a)&&!r.f,empty=rows.filter(isEmpty),show=rows.filter(r=>!isEmpty(r));
- let h='<div class="mtab mhead"><span>月</span><span>実績</span><span class="fcst">見込み</span></div>';
+ {const cur=today().slice(0,7);let gSum=0,sSum=0,fSum=0;const rows=months.map(m=>{const isF=m>cur,end=m+'-'+String(daysIn(m)).padStart(2,'0'),fs=isF?m+'-01':(m===cur?tomorrow():null),fc=fs&&fs<=end?forecastRange(fs,end):0,T=isF?null:sumParts([m]);return {m,g:T?T.gain:null,s:T?T.swapD:null,f:fc||0,isF}});rows.forEach(r=>{gSum+=r.g||0;sSum+=r.s||0;fSum+=r.f});
+ const isEmpty=r=>!r.isF&&!Math.round(r.g)&&!Math.round(r.s)&&!r.f,empty=rows.filter(isEmpty),show=rows.filter(r=>!isEmpty(r));
+ let h='<div class="mtab mhead"><span>月</span><span>確定（決済益）</span><span>付与スワップ（未確定）</span></div>';
  if(empty.length){const ns=empty.map(r=>Number(r.m.slice(5))),rng=[];let st=ns[0],pv=ns[0];for(const n of ns.slice(1).concat([null])){if(n===pv+1){pv=n;continue}rng.push(st===pv?st+'月':st+'〜'+pv+'月');st=n;pv=n}h+=`<div class="muted" style="font-size:12px;padding:6px 0;border-top:1px solid var(--line)">${rng.join('・')}：実績なし</div>`}
- h+=show.map(r=>`<div class="mtab"><span><b>${Number(r.m.slice(5))}月</b></span><span class="${r.a==null?'muted':r.a<0?'negative':''}">${r.a==null?'—':money(r.a)}</span><span class="fcst">${r.f?(r.isF?'':'＋')+money(r.f):''}</span></div>`).join('');
- h+=`<div class="mtab msum"><span>合計</span><span>${money(aSum)}</span><span class="fcst">＋${money(fSum)}</span></div><div class="muted" style="font-size:11px;margin-top:6px"><span class="fcst">見込み</span>（斜体・黄色）は今日以降の予測で、実績には含めていません。年末までの見込み合計：<b class="fcst">${money(aSum+fSum)}</b></div>`;$('monthAnalysis').innerHTML=h;if($('monthChart'))$('monthChart').innerHTML=chartSvg(rows)}
+ h+=show.map(r=>`<div class="mtab"><span><b>${Number(r.m.slice(5))}月</b></span><span class="${r.g==null?'muted':r.g<0?'negative':''}">${r.g==null?'—':money(r.g)}</span><span>${r.s==null?'':`<span class="${r.s<0?'negative':''}">${money(r.s)}</span>`}${r.f?`${r.s==null?'':'<br>'}<span class="fcst">${r.isF?'':'＋'}${money(r.f)}</span>`:''}</span></div>`).join('');
+ h+=`<div class="mtab msum"><span>合計</span><span>${money(gSum)}</span><span>${money(sSum)}${fSum?`<br><span class="fcst">＋${money(fSum)}</span>`:''}</span></div><div class="muted" style="font-size:11px;margin-top:6px"><b>合算は確定分（決済益）のみ</b>です。付与スワップ（未確定）と見込み（<span class="fcst">黄色・斜体</span>）は、為替差損が出ると相殺されるため含めていません。</div>`;$('monthAnalysis').innerHTML=h;if($('monthChart'))$('monthChart').innerHTML=chartSvg(rows)}
 }
 function renderSettings(){
  $('brokerList').innerHTML=db.brokers.map(b=>`<div class="item row"><span>${esc(b)}</span><button class="danger" data-del-broker="${esc(b)}" style="padding:5px 8px">削除</button></div>`).join('');
@@ -790,8 +789,8 @@ function renderSettings(){
 function render(){
  initSelects();renderCalendar();renderPositions();renderHistories();renderSettings();
  {const mm=currentMonth,Tm=sumParts([mm]),Ty=sumParts(Array.from({length:12},(_,i)=>`${mm.slice(0,4)}-${String(i+1).padStart(2,'0')}`)),sg=(id,v,base)=>{$(id).textContent=money(v);$(id).className=(base?base+' ':'')+(v<0?'neg':'')};
-  sg('heroMonth',Tm.net,'hero-total');sg('heroSwap',Tm.swapD,'');sg('heroGain',Tm.gain,'');$('heroLabel').textContent=Number(mm.slice(5))+'月の合算（本日まで）';$('heroForecast').textContent=money(Tm.net+forecastRange(mm+'-01',mm+'-'+String(daysIn(mm)).padStart(2,'0')));
-  $('heroYearLine').textContent=`${mm.slice(0,4)}年　合算 ${money(Ty.net)} ／ スワップ ${money(Ty.swapD)} ／ 決済益 ${money(Ty.gain)}`}
+  sg('heroMonth',Tm.gain,'hero-total');sg('heroSwap',Tm.swapD,'');sg('heroGain',Tm.gain,'');$('heroLabel').textContent=Number(mm.slice(5))+'月の確定合算（本日まで）';$('heroForecast').textContent=money(Tm.swapD+forecastRange(mm+'-01',mm+'-'+String(daysIn(mm)).padStart(2,'0')));
+  $('heroYearLine').textContent=`${mm.slice(0,4)}年　確定合算 ${money(Ty.gain)} ／ 付与スワップ（未確定） ${money(Ty.swapD)}`}
 
  $('heroPositions').textContent=db.brokers.reduce((a,b)=>a+db.pairs.reduce((v,p)=>v+['売り','買い'].filter(s=>holding(b,p,s,today())>0).length,0),0)+'件';
  applyUi();renderAcct();renderRisk();renderGoal();renderChecks();bindAcctEdit();bindSettleEdit();renderLinks();renderSwSetup();renderOpening();renderBulk();renderBackupBanner();if(!$('analysis').classList.contains('hidden')){renderSwapForecast();renderPairBalance();renderAnalysis()}$('settlePreview').textContent=money(Number($('fxPnl').value||0)+Number($('settleSwap').value||0));
