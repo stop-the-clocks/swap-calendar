@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=56">
-<link rel="icon" href="icon.svg?v=56" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=56">
+<link rel="manifest" href="manifest.webmanifest?v=57">
+<link rel="icon" href="icon.svg?v=57" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=57">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -82,7 +82,7 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
 .anrow{display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:8px;align-items:end;margin-top:8px}.anrow button{padding:10px 0;font-size:18px;min-height:44px}.anrow label{margin-top:0}
 @media(min-width:600px){main{padding:20px}.day{min-height:82px}.day .amt{font-size:12px}}
 
-/* v56 見やすさブラッシュアップ（表示のみ） */
+/* 見やすさブラッシュアップ（表示のみ） */
 :root{--muted:#4f5f6d}
 html[data-theme="dark"]{--muted:#a7b8c6}
 body{line-height:1.55;font-variant-numeric:tabular-nums}
@@ -312,7 +312,8 @@ html[data-compact="1"] button{min-height:40px}
  </div>
  <div class="card">
   <h2>現在レートの自動取得・手動補正</h2>
-  <div class="notice" style="margin-bottom:10px">Live-Ratesの無料配信を利用します。無料枠は1時間3回までのため、通常は20分間隔で取得します。ヒロセ通商の公式レートではなく参考レートです。取得できない通貨ペアは、取得できた別のペアからの自動計算（クロス）か、手動・画像取込のレートを利用します。</div>
+  <div class="notice" style="margin-bottom:10px">JFXレート中継URLを設定した場合はTradingViewのJFXフィードを優先し、未設定・失敗時はLive-Ratesの無料配信を利用します。無料枠は1時間3回までのため、通常は20分間隔で取得します。ヒロセ通商の公式レートではなく参考レートです。取得できない通貨ペアは、取得できた別のペアからの自動計算（クロス）か、手動・画像取込のレートを利用します。</div>
+  <label>JFXレート中継URL（TradingView JFXフィード・任意）</label><input id="jfxRelayUrl" type="url" inputmode="url" placeholder="例：https://swap-jfx-relay.example.workers.dev" style="width:100%;margin-top:4px"><div class="muted hint" style="margin:4px 0 8px">中継サーバー（relay-worker.js）のURLを入れると、レート取得時にJFXレートを優先して反映します。未設定・取得失敗時は従来のLive-Ratesに自動で戻ります。設置手順は同梱の「中継サーバー設置手順.txt」を参照。</div>
   <button id="fetchQuotes" style="width:100%">今すぐレートを取得</button><div id="quoteFetchStatus" class="muted" style="margin-top:7px">未取得</div>
   <div class="formgrid" style="margin-top:10px">
    <div><label>通貨ペア</label><select id="quotePair"></select></div>
@@ -361,7 +362,7 @@ html[data-compact="1"] button{min-height:40px}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v56 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v57 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -369,7 +370,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const initial=()=>({
  brokers:['ヒロセ通商'],
  pairs:['CHF/TRY','EUR/TRY','USD/TRY','TRY/JPY','MXN/JPY','ZAR/JPY','CHF/MXN','CHF/ZAR','USD/JPY','EUR/USD'],
- trades:[],rates:[],multipliers:[],settlements:[],dailyEntries:[],tripleDay:{},avgManual:{},posManual:{},feed:{},watch:[],quoteOrder:[],calib:{},calibOn:true,links:[],fetchLog:[],ui:{theme:'navy',compact:false,hideHints:false,headerMin:false,collapsed:{}},
+ trades:[],rates:[],multipliers:[],settlements:[],dailyEntries:[],tripleDay:{},avgManual:{},posManual:{},feed:{},watch:[],quoteOrder:[],calib:{},calibOn:true,jfxRelayUrl:'',links:[],fetchLog:[],ui:{theme:'navy',compact:false,hideHints:false,headerMin:false,collapsed:{}},
  // Initial balance snapshot: quantities are actual currency units; 1 lot = 1,000 units at Hirose.
  openingPositions:[
   {broker:'ヒロセ通商',pair:'EUR/TRY',side:'売り',qty:8000,avg:56.2027,date:'2026-11-09',openingSwap:0},
@@ -382,7 +383,7 @@ const initial=()=>({
  margin:{deposit:975592,equity:916996,required:384400,order:112800,floating:-58596,positionPnl:-114635,unrealizedSwap:56039,available:419796,leverage:10.37,asOf:'2026/11/09 21:12'}
 });
 let db=load(), currentMonth=today().slice(0,7), selectedDate=wkday(today(),-1);
-function normalize(old){const I=initial();let d={...I,...old};d.brokers=Array.isArray(d.brokers)&&d.brokers.length?d.brokers:I.brokers;d.pairs=Array.isArray(d.pairs)&&d.pairs.length?d.pairs:I.pairs;for(const k of ['trades','rates','multipliers','settlements','dailyEntries'])d[k]=Array.isArray(d[k])?d[k]:[];d.quotes=Array.isArray(d.quotes)?d.quotes:I.quotes;d.openingPositions=Array.isArray(d.openingPositions)?d.openingPositions:I.openingPositions;d.tripleDay=d.tripleDay&&typeof d.tripleDay==='object'?d.tripleDay:{};d.avgManual=d.avgManual&&typeof d.avgManual==='object'?d.avgManual:{};d.posManual=d.posManual&&typeof d.posManual==='object'?d.posManual:{};d.feed=d.feed&&typeof d.feed==='object'?d.feed:{};d.watch=Array.isArray(d.watch)?d.watch:[];d.quoteOrder=Array.isArray(d.quoteOrder)?d.quoteOrder:[];d.calib=d.calib&&typeof d.calib==='object'?d.calib:{};if(d.calibOn===undefined)d.calibOn=true;d.links=Array.isArray(d.links)?d.links.slice(0,3):[];d.calSums=d.calSums&&typeof d.calSums==='object'?d.calSums:{};d.pairMeta=d.pairMeta&&typeof d.pairMeta==='object'?d.pairMeta:{};d.calDays=d.calDays&&typeof d.calDays==='object'?d.calDays:{};d.fetchLog=Array.isArray(d.fetchLog)?d.fetchLog:[];{const u=d.ui&&typeof d.ui==='object'?d.ui:{};d.ui={theme:'navy',compact:false,hideHints:false,headerMin:false,...u,collapsed:u.collapsed&&typeof u.collapsed==='object'?u.collapsed:{}}}d.margin={...I.margin,...(d.margin||{})};return d}
+function normalize(old){const I=initial();let d={...I,...old};d.brokers=Array.isArray(d.brokers)&&d.brokers.length?d.brokers:I.brokers;d.pairs=Array.isArray(d.pairs)&&d.pairs.length?d.pairs:I.pairs;for(const k of ['trades','rates','multipliers','settlements','dailyEntries'])d[k]=Array.isArray(d[k])?d[k]:[];d.quotes=Array.isArray(d.quotes)?d.quotes:I.quotes;d.openingPositions=Array.isArray(d.openingPositions)?d.openingPositions:I.openingPositions;d.tripleDay=d.tripleDay&&typeof d.tripleDay==='object'?d.tripleDay:{};d.avgManual=d.avgManual&&typeof d.avgManual==='object'?d.avgManual:{};d.posManual=d.posManual&&typeof d.posManual==='object'?d.posManual:{};d.feed=d.feed&&typeof d.feed==='object'?d.feed:{};d.watch=Array.isArray(d.watch)?d.watch:[];d.quoteOrder=Array.isArray(d.quoteOrder)?d.quoteOrder:[];d.calib=d.calib&&typeof d.calib==='object'?d.calib:{};if(d.calibOn===undefined)d.calibOn=true;d.jfxRelayUrl=typeof d.jfxRelayUrl==='string'?d.jfxRelayUrl:'';d.links=Array.isArray(d.links)?d.links.slice(0,3):[];d.calSums=d.calSums&&typeof d.calSums==='object'?d.calSums:{};d.pairMeta=d.pairMeta&&typeof d.pairMeta==='object'?d.pairMeta:{};d.calDays=d.calDays&&typeof d.calDays==='object'?d.calDays:{};d.fetchLog=Array.isArray(d.fetchLog)?d.fetchLog:[];{const u=d.ui&&typeof d.ui==='object'?d.ui:{};d.ui={theme:'navy',compact:false,hideHints:false,headerMin:false,...u,collapsed:u.collapsed&&typeof u.collapsed==='object'?u.collapsed:{}}}d.margin={...I.margin,...(d.margin||{})};return d}
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);const legacy=raw?null:localStorage.getItem('swap-calendar-v1');const d=normalize(JSON.parse(raw||legacy||'{}'));if(legacy&&!raw)localStorage.setItem(KEY,JSON.stringify(d));return d}catch(e){if(raw){try{localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw)}catch{}}return initial()}}
 function save(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){ok=false;alert('保存に失敗しました。ブラウザの容量や設定を確認し、先にバックアップを保存してください。')}render();if(ok)toast('保存しました')}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,40,58,.92);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none';document.body.appendChild(t)}t.textContent=m;t.style.opacity='1';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity='0'},1300)}
@@ -417,11 +418,71 @@ function takeSnapshot(force){try{const k=SNAP+today()+(force?'~操作前':'');if
 const LIVE_RATES_URL='https://www.live-rates.com/rates';
 const LIVE_RATES_INTERVAL=20*60*1000;
 function pairKey(v){return String(v||'').replace('/','').toUpperCase()}
+
+const JFX_SPREAD={'EUR/TRY':0.05,'CHF/TRY':0.08};
+function jfxSpreadFor(pair){const c=db.calib&&db.calib[pair];if(c&&Number(c.spread)>0)return Number(c.spread);return JFX_SPREAD[pair]||0}
+async function fetchJfxViaRelay(){
+ const relay=String(db.jfxRelayUrl||'').trim();if(!relay)return {ok:false,error:'中継URL未設定'};
+ const targets=new Set([...db.pairs,...db.watch,...db.quotes.map(q=>q.pair)]);
+ for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い'])if(holding(b,p,sd,today())>0){const c=p.split('/')[1];if(c&&c!=='JPY')targets.add(c+'/JPY')}
+ const pairs=[...targets].map(pairKey).join(',');
+ const url=relay+(relay.includes('?')?'&':'?')+'pairs='+encodeURIComponent(pairs);
+ let data;
+ try{
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
+  const res=await fetch(url,{cache:'no-store',signal:ctl.signal});clearTimeout(timer);
+  if(!res.ok)throw new Error('中継サーバーが応答しません（'+res.status+'）');
+  data=await res.json();
+ }catch(e){return {ok:false,error:e&&e.name==='AbortError'?'中継サーバーがタイムアウトしました':String((e&&e.message)||e)}}
+ if(!data||data.ok!==true||!data.rates||typeof data.rates!=='object')return {ok:false,error:(data&&data.error)||'中継データの形式を確認できません'};
+ const stamp=new Date().toLocaleString('ja-JP');let updated=0;
+ db.feed={};
+ for(const [key,r] of Object.entries(data.rates)){
+  const raw=String(key||'').toUpperCase().replace(/[^A-Z]/g,'');const close=Number(r&&(r.close??r.bid??r.rate));
+  if(raw.length!==6||!(close>0))continue;
+  const pair=raw.slice(0,3)+'/'+raw.slice(3);
+  // JFXのcloseはBID相当。Askはヒロセのスプレッド（取込補正値があればそれ、無ければEUR/TRY 5.0pips=0.05／CHF/TRY 8.0pips=0.08）で補う
+  db.feed[pair]={bid:close,ask:close+jfxSpreadFor(pair)};
+ }
+ for(const pair of targets){
+  const f=db.feed[pair];if(!f)continue;
+  const old=db.quotes.find(q=>q.pair===pair);
+  const r=data.rates[pairKey(pair)]||{};
+  db.quotes=db.quotes.filter(q=>q.pair!==pair);
+  db.quotes.push({...(old||{}),pair,bid:f.bid,ask:f.ask,value:(f.bid+f.ask)/2,prevValue:old&&Number(old.value)>0?Number(old.value):null,prevTs:old&&old.ts?old.ts:null,change:Number.isFinite(Number(r.change))?Number(r.change):null,source:'JFX（TradingView）',updated:stamp,providerTimestamp:data.ts?new Date(data.ts).toISOString():null,ts:Date.now()});
+  updated++;
+ }
+ let crossN=0;
+ for(const pair of targets){
+  if(db.feed[pair])continue;
+  const ex=db.quotes.find(q=>q.pair===pair);
+  if(ex&&!/^(Live-Rates|クロス|JFX)/.test(ex.source||'')&&ex.ts&&Date.now()-ex.ts<=1800000)continue;
+  const c=crossRate(pair);if(!c)continue;
+  db.quotes=db.quotes.filter(q=>q.pair!==pair);
+  db.quotes.push({pair,bid:c.bid,ask:c.ask,value:(c.bid+c.ask)/2,prevValue:ex&&Number(ex.value)>0?Number(ex.value):null,prevTs:ex&&ex.ts?ex.ts:null,source:`クロス計算（JFX・${c.via}経由）`,updated:stamp,ts:Date.now()});
+  crossN++;updated++;
+ }
+ if(!updated)return {ok:false,error:'JFXレートを1件も取得できませんでした'};
+ const need=new Set();
+ for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い'])if(holding(b,p,sd,today())>0){need.add(p);const c=p.split('/')[1];if(c&&c!=='JPY')need.add(c+'/JPY')}
+ db.watch.forEach(p=>need.add(p));
+ const missing=[...need].filter(p=>!db.quotes.some(q=>q.pair===p));
+ db.quoteFetch={lastAttempt:Date.now(),lastSuccess:Date.now(),source:'JFX（TradingView）',updated,missing};
+ try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}
+ return {ok:true,msg:`取得成功（JFX・TradingView）：${updated}ペア（うちクロス計算${crossN}）／${stamp}。手動レートが必要：${missing.length?missing.join('、'):'なし'}`};
+}
 async function fetchLiveQuotes(manual=false,force=false){
  const status=$('quoteFetchStatus'),btn=$('fetchQuotes');if(!status||!btn)return;
  const last=Number(db.quoteFetch?.lastAttempt||0);const nowT=Date.now();db.fetchLog=(db.fetchLog||[]).filter(t=>nowT-t<3600000);if(force&&db.fetchLog.length>=3){status.textContent='無料枠（1時間3回）の上限のため、取得は見送りました。';return}if(!force&&Date.now()-last<LIVE_RATES_INTERVAL){status.textContent=`無料枠保護のため取得間隔を20分以上空けます。次回目安 ${new Date(last+LIVE_RATES_INTERVAL).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}`;return}
  db.fetchLog.push(Date.now());btn.disabled=true;status.textContent='レートを取得しています…';let okRender=false;
+ let fallbackNote='';
  try{
+  if(String(db.jfxRelayUrl||'').trim()){
+   const jr=await fetchJfxViaRelay();
+   if(jr.ok){status.textContent=jr.msg;okRender=true}
+   else fallbackNote='JFX中継取得失敗（'+jr.error+'）のためLive-Ratesにフォールバック';
+  }
+  if(!okRender){
   const res=await fetch(LIVE_RATES_URL,{cache:'no-store'});if(!res.ok)throw new Error(res.status===503?'無料枠の上限に達しました（1時間3回まで）。':'配信元に接続できませんでした。');
   const data=await res.json();if(!Array.isArray(data))throw new Error('配信データの形式を確認できません。');
   const map=new Map(data.map(x=>[pairKey(x.currency),x]));let updated=0,missing=[];const stamp=new Date().toLocaleString('ja-JP');
@@ -436,8 +497,9 @@ async function fetchLiveQuotes(manual=false,force=false){
   const need=new Set();for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い'])if(holding(b,p,sd,today())>0){need.add(p);const c=p.split('/')[1];if(c&&c!=='JPY')need.add(c+'/JPY')}
   db.watch.forEach(p=>need.add(p));missing=[...need].filter(p=>!map.has(pairKey(p))&&!db.quotes.some(q=>q.pair===p));
   db.quoteFetch={lastAttempt:Date.now(),lastSuccess:Date.now(),source:'Live-Rates',updated,missing};try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}
-  status.textContent=`取得成功：${updated}ペア（うちクロス計算${crossN}）／${stamp}。手動レートが必要：${missing.length?missing.join('、'):'なし'}`;
+  status.textContent=`取得成功：${updated}ペア（うちクロス計算${crossN}）／${stamp}。手動レートが必要：${missing.length?missing.join('、'):'なし'}${fallbackNote?'（'+fallbackNote+'）':''}`;
   okRender=true;
+  }
  }catch(e){db.quoteFetch={...(db.quoteFetch||{}),lastAttempt:Date.now(),error:String(e.message||e)};try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}const m=e instanceof TypeError?'通信できません（オフライン、または配信元がブラウザからの直接取得を許可していません）。':(e.message||e);status.textContent=`取得できません：${m} 前回のレートは保持しています。`;}
  finally{btn.disabled=false;if(okRender&&!editKey&&!editTradeId&&!editRate&&!editRG&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))render()}
 }
@@ -1043,7 +1105,7 @@ function renderSettings(){
   document.querySelectorAll('[data-edit-rg]').forEach(b=>b.onclick=()=>{const g=G[Number(b.dataset.editRg)];editRG=editRG===g.k?null:g.k;renderSettings()});
   if($('erSave'))$('erSave').onclick=()=>{const g=G.find(x=>x.k===editRG);if(!g)return;const d=$('erDate').value,sv=$('erSell').value,bv=$('erBuy').value;if(!d||(sv===''&&bv==='')||[sv,bv].some(v=>v!==''&&!Number.isFinite(Number(v)))){$('erErr').textContent='日付と、売り・買いの単価を入力してください。';return}db.rates=db.rates.filter(r=>!(r.broker===g.broker&&r.pair===g.pair&&r.date===g.date));for(const [side,v] of [['売り',sv],['買い',bv]])if(v!=='')db.rates.push({broker:g.broker,pair:g.pair,side,date:d,value:Number(v)});editRG=null;save()}})();
  if($('quoteFetchStatus'))$('quoteFetchStatus').textContent=fetchStatusText();
- {const cl=Object.keys(db.calib||{});$('calibOn').checked=db.calibOn!==false;$('calibList').innerHTML=cl.length?cl.map(p=>{const c=db.calib[p],pc=(c.ratio-1)*100;return `<div class="item row"><span><b>${esc(p)}</b><br><small class="muted">更新 ${ageText(c.ts)}${c.gap!=null?' ・配信との時刻差 '+Math.round(c.gap/60000)+'分':''}${c.fit?'':' ・誤差補正なし'}</small></span><span style="text-align:right;white-space:nowrap">誤差 ${pc>=0?'+':''}${pc.toFixed(3)}%<br><small class="muted">スプレッド ${(c.spread/pairPip(p)).toFixed(1)}</small></span></div>`}).join(''):'<p class="muted">まだ補正値がありません。ヒロセのレートを画像／貼り付けで取り込むと作成されます。</p>'}
+ {const cl=Object.keys(db.calib||{});$('calibOn').checked=db.calibOn!==false;{const ju=$('jfxRelayUrl');if(ju&&document.activeElement!==ju)ju.value=db.jfxRelayUrl||''}$('calibList').innerHTML=cl.length?cl.map(p=>{const c=db.calib[p],pc=(c.ratio-1)*100;return `<div class="item row"><span><b>${esc(p)}</b><br><small class="muted">更新 ${ageText(c.ts)}${c.gap!=null?' ・配信との時刻差 '+Math.round(c.gap/60000)+'分':''}${c.fit?'':' ・誤差補正なし'}</small></span><span style="text-align:right;white-space:nowrap">誤差 ${pc>=0?'+':''}${pc.toFixed(3)}%<br><small class="muted">スプレッド ${(c.spread/pairPip(p)).toFixed(1)}</small></span></div>`}).join(''):'<p class="muted">まだ補正値がありません。ヒロセのレートを画像／貼り付けで取り込むと作成されます。</p>'}
  {const sel=$('quotePair'),cur=sel.value,reg=db.pairs,have=db.quotes.map(q=>q.pair).filter(p=>!reg.includes(p)),rest=CATALOG.filter(p=>!reg.includes(p)&&!have.includes(p)),og=(t,a)=>a.length?`<optgroup label="${t}">${a.map(p=>`<option>${esc(p)}</option>`).join('')}</optgroup>`:'';sel.innerHTML=og('登録中の通貨ペア',reg)+og('レート登録済み',have)+og('その他の主要ペア',rest);if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
   const cs=CURRENCIES.map(c=>`<option>${c}</option>`).join(''),b0=$('newBase').value,q0=$('newQuote').value;$('newBase').innerHTML=cs;$('newQuote').innerHTML=cs;$('newBase').value=b0||'USD';$('newQuote').value=q0||'JPY';
   $('newPairCat').innerHTML='<option value="">（選択しない）</option>'+CATALOG.filter(p=>!db.pairs.includes(p)).map(p=>`<option>${p}</option>`).join('')}
@@ -1096,7 +1158,7 @@ $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnal
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
 $('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify(db,null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
-$('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{$('swText').value=t;swParse()}).catch(()=>alert('クリップボードを読み取れませんでした。テキスト欄に直接貼り付けてください。'));else alert('この環境ではクリップボードを直接読み取れません。テキスト欄に貼り付けてください。')};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
+$('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{$('swText').value=t;swParse()}).catch(()=>alert('クリップボードを読み取れませんでした。テキスト欄に直接貼り付けてください。'));else alert('この環境ではクリップボードを直接読み取れません。テキスト欄に貼り付けてください。')};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 $('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
 $('ocrMarginFile').onchange=e=>{const f=[...e.target.files];e.target.value='';ocrFiles(f,'証拠金')};$('ocrRateFile').onchange=e=>{const f=[...e.target.files];e.target.value='';ocrFiles(f,'レート')};$('ocrParse').onclick=ocrParse;$('ocrAutoBtn').onclick=()=>$('ocrAutoFile').click();$('ocrAutoFile').onchange=e=>{const f=[...e.target.files];e.target.value='';ocrFiles(f,'auto')};$('ocrText').addEventListener('paste',()=>setTimeout(ocrParse,60));$('ocrPaste').onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>ocrAppend(t)).catch(()=>{$('ocrDetails').open=true;alert('クリップボードを読み取れませんでした。「うまくいかない場合」の欄に直接貼り付けてください。')});else{$('ocrDetails').open=true;alert('この環境ではクリップボードを直接読み取れません。「うまくいかない場合」の欄に貼り付けてください。')}};
 $('ocrClear').onclick=()=>{$('ocrText').value='';ocrState=null;ocrFails=[];$('ocrPreview').innerHTML='';$('ocrStatus').textContent=''};
