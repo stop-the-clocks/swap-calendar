@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=54">
-<link rel="icon" href="icon.svg?v=54" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=54">
+<link rel="manifest" href="manifest.webmanifest?v=55">
+<link rel="icon" href="icon.svg?v=55" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=55">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -176,7 +176,7 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
   </div>
   <button id="addTrade" style="width:100%;margin-top:12px">取引を登録</button><div id="tradeError" class="muted"></div>
  </div>
- <div class="card"><h2>現在の保有数量</h2><div id="positions"></div></div>
+ <div class="card"><h2>保有ポジションと損益</h2><div id="positions"></div></div>
  <div class="card">
   <h2>決済損益の登録</h2>
   <div class="muted">為替差損益と、決済した建玉に対応する蓄積スワップを入力します。蓄積スワップは日々のスワップ実績から振り替え、二重計上を防ぎます。</div>
@@ -304,7 +304,7 @@ nav button[data-n]:not([data-n="0"])::after{content:attr(data-n);background:#d64
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v54 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v55 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -312,7 +312,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const initial=()=>({
  brokers:['ヒロセ通商'],
  pairs:['CHF/TRY','EUR/TRY','USD/TRY','TRY/JPY','MXN/JPY','ZAR/JPY','CHF/MXN','CHF/ZAR','USD/JPY','EUR/USD'],
- trades:[],rates:[],multipliers:[],settlements:[],dailyEntries:[],tripleDay:{},avgManual:{},feed:{},watch:[],quoteOrder:[],calib:{},calibOn:true,links:[],fetchLog:[],ui:{theme:'navy',compact:false,hideHints:false,headerMin:false,collapsed:{}},
+ trades:[],rates:[],multipliers:[],settlements:[],dailyEntries:[],tripleDay:{},avgManual:{},posManual:{},feed:{},watch:[],quoteOrder:[],calib:{},calibOn:true,links:[],fetchLog:[],ui:{theme:'navy',compact:false,hideHints:false,headerMin:false,collapsed:{}},
  // Initial balance snapshot: quantities are actual currency units; 1 lot = 1,000 units at Hirose.
  openingPositions:[
   {broker:'ヒロセ通商',pair:'EUR/TRY',side:'売り',qty:8000,avg:56.2027,date:'2026-11-09',openingSwap:0},
@@ -325,17 +325,14 @@ const initial=()=>({
  margin:{deposit:975592,equity:916996,required:384400,order:112800,floating:-58596,positionPnl:-114635,unrealizedSwap:56039,available:419796,leverage:10.37,asOf:'2026/11/09 21:12'}
 });
 let db=load(), currentMonth=today().slice(0,7), selectedDate=wkday(today(),-1);
-function normalize(old){const I=initial();let d={...I,...old};d.brokers=Array.isArray(d.brokers)&&d.brokers.length?d.brokers:I.brokers;d.pairs=Array.isArray(d.pairs)&&d.pairs.length?d.pairs:I.pairs;for(const k of ['trades','rates','multipliers','settlements','dailyEntries'])d[k]=Array.isArray(d[k])?d[k]:[];d.quotes=Array.isArray(d.quotes)?d.quotes:I.quotes;d.openingPositions=Array.isArray(d.openingPositions)?d.openingPositions:I.openingPositions;d.tripleDay=d.tripleDay&&typeof d.tripleDay==='object'?d.tripleDay:{};d.avgManual=d.avgManual&&typeof d.avgManual==='object'?d.avgManual:{};d.feed=d.feed&&typeof d.feed==='object'?d.feed:{};d.watch=Array.isArray(d.watch)?d.watch:[];d.quoteOrder=Array.isArray(d.quoteOrder)?d.quoteOrder:[];d.calib=d.calib&&typeof d.calib==='object'?d.calib:{};if(d.calibOn===undefined)d.calibOn=true;d.links=Array.isArray(d.links)?d.links.slice(0,3):[];d.calSums=d.calSums&&typeof d.calSums==='object'?d.calSums:{};d.pairMeta=d.pairMeta&&typeof d.pairMeta==='object'?d.pairMeta:{};d.calDays=d.calDays&&typeof d.calDays==='object'?d.calDays:{};d.fetchLog=Array.isArray(d.fetchLog)?d.fetchLog:[];{const u=d.ui&&typeof d.ui==='object'?d.ui:{};d.ui={theme:'navy',compact:false,hideHints:false,headerMin:false,...u,collapsed:u.collapsed&&typeof u.collapsed==='object'?u.collapsed:{}}}d.margin={...I.margin,...(d.margin||{})};return d}
+function normalize(old){const I=initial();let d={...I,...old};d.brokers=Array.isArray(d.brokers)&&d.brokers.length?d.brokers:I.brokers;d.pairs=Array.isArray(d.pairs)&&d.pairs.length?d.pairs:I.pairs;for(const k of ['trades','rates','multipliers','settlements','dailyEntries'])d[k]=Array.isArray(d[k])?d[k]:[];d.quotes=Array.isArray(d.quotes)?d.quotes:I.quotes;d.openingPositions=Array.isArray(d.openingPositions)?d.openingPositions:I.openingPositions;d.tripleDay=d.tripleDay&&typeof d.tripleDay==='object'?d.tripleDay:{};d.avgManual=d.avgManual&&typeof d.avgManual==='object'?d.avgManual:{};d.posManual=d.posManual&&typeof d.posManual==='object'?d.posManual:{};d.feed=d.feed&&typeof d.feed==='object'?d.feed:{};d.watch=Array.isArray(d.watch)?d.watch:[];d.quoteOrder=Array.isArray(d.quoteOrder)?d.quoteOrder:[];d.calib=d.calib&&typeof d.calib==='object'?d.calib:{};if(d.calibOn===undefined)d.calibOn=true;d.links=Array.isArray(d.links)?d.links.slice(0,3):[];d.calSums=d.calSums&&typeof d.calSums==='object'?d.calSums:{};d.pairMeta=d.pairMeta&&typeof d.pairMeta==='object'?d.pairMeta:{};d.calDays=d.calDays&&typeof d.calDays==='object'?d.calDays:{};d.fetchLog=Array.isArray(d.fetchLog)?d.fetchLog:[];{const u=d.ui&&typeof d.ui==='object'?d.ui:{};d.ui={theme:'navy',compact:false,hideHints:false,headerMin:false,...u,collapsed:u.collapsed&&typeof u.collapsed==='object'?u.collapsed:{}}}d.margin={...I.margin,...(d.margin||{})};return d}
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);const legacy=raw?null:localStorage.getItem('swap-calendar-v1');const d=normalize(JSON.parse(raw||legacy||'{}'));if(legacy&&!raw)localStorage.setItem(KEY,JSON.stringify(d));return d}catch(e){if(raw){try{localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw)}catch{}}return initial()}}
 function save(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){ok=false;alert('保存に失敗しました。ブラウザの容量や設定を確認し、先にバックアップを保存してください。')}render();if(ok)toast('保存しました')}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,40,58,.92);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none';document.body.appendChild(t)}t.textContent=m;t.style.opacity='1';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity='0'},1300)}
 const $=id=>document.getElementById(id), money=n=>{const r=Math.round(n||0)||0;return (r<0?'-':'')+'¥'+Math.abs(r).toLocaleString('ja-JP')}, esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function opts(id,arr,keep=true){let old=$(id).value;$(id).innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(keep&&arr.includes(old))$(id).value=old}
 function initSelects(){['tradeBroker','settleBroker','rateBroker','dailyBroker'].forEach(id=>opts(id,db.brokers));['tradePair','settlePair','ratePair','multPair','dailyPair'].forEach(id=>opts(id,db.pairs))}
-function holding(b,p,s,d){
- const base=db.openingPositions.filter(x=>x.broker===b&&x.pair===p&&x.side===s&&x.date<=d).reduce((a,x)=>a+x.qty,0);
- return base+db.trades.filter(t=>t.broker===b&&t.pair===p&&t.side===s&&t.date<=d).reduce((a,t)=>a+(t.action==='決済'?-t.qty:t.qty),0)
-}
+function holding(b,p,s,d){const m=posManualOf(b,p,s);if(m&&m.qty!=null&&Number.isFinite(Number(m.qty))&&d>=(m.date||'0000-00-00'))return Number(m.qty);return posAutoQty(b,p,s,d)}
 function rateAt(b,p,s,d){let r=db.rates.filter(x=>x.broker===b&&x.pair===p&&x.side===s&&x.date<=d).sort((a,b)=>b.date.localeCompare(a.date))[0];return r?Number(r.value):0}
 function swapToday(){if(db.ui&&db.ui.swapDelay===false)return today();const hr=Number(db.ui&&db.ui.swapHour),h=Number.isFinite(hr)?hr:7,d=new Date(Date.now()-h*3600e3);d.setHours(12,0,0,0);d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')}
 function swapReflectAt(ds){const hr=Number(db.ui&&db.ui.swapHour),h=Number.isFinite(hr)?hr:7,d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+1);return `${d.getMonth()+1}/${d.getDate()} ${h}:00`}
@@ -351,7 +348,7 @@ function peekHTML(d){const fut=d>swapToday(),rowOf=x=>`<div class="item row" sty
  const stl=(xs.length>=2?settleGroups(d).map(a=>`<div class="item row" style="padding:6px 0"><span><b>${esc(a.pair)} 小計</b> <small class="muted">${a.n}件${a.qty?`・${a.qty.toLocaleString()}通貨`:''}</small></span><strong class="${a.total<0?'negative':'positive'}">${money(a.total)}</strong></div>`).join(''):'')+xs.map(x=>{const sc=settlementSwapContribution(x),v=Number(x.fx||0)+sc,ap=x.calApprox&&!calFExact(x)?'≈':'';return `<div class="item" style="padding:6px 0"><div class="row"><span>${x.calImport?(x.pair&&x.pair!=='取引カレンダー'?esc(x.pair)+' <small class="muted">取引カレンダー</small>':'ヒロセ取引カレンダー'):esc(x.pair)}${Number(x.qty)?` <small class="muted">${Number(x.qty).toLocaleString()}通貨</small>`:''}</span><strong class="${v<0?'negative':'positive'}">${ap}${money(v)}</strong></div><small class="muted">為替差損益 ${ap}${money(x.fx)}／確定スワップ ${ap}${money(sc)}</small></div>`}).join(''),exr=ex.map(e=>`<div class="item row" style="padding:6px 0"><span>${esc(TYPE_LABEL[e.type]||e.type)}${e.pair?' '+esc(e.pair):''}</span><strong class="${e.amount<0?'negative':'positive'}">${money(e.amount)}</strong></div>`).join(''),cdl=calDayLine(d,true),cls=v=>Math.round(v)>0?'positive':Math.round(v)<0?'negative':'';
  return `<h3 style="margin:0 0 6px">${d}${fut?' の予定':' の内訳'}</h3><div class="row" style="gap:12px;align-items:flex-start"><div><small class="muted">付与スワップ${sepPairs().length?'':'（未確定）'}</small><div class="big ${cls(sw)}" style="font-size:22px">${money(sw)}</div></div>${sepPairs().length?`<div><small class="muted">別枠 ${esc(sepName())}${sepEff()!=null?' 実質見込み':' 総額'}</small><div class="big sep-color" style="font-size:22px">${money(sepEff()!=null?sepDayCalc(d).effAmt:sp)}</div><small class="muted">${sepEff()!=null?`総額 ${money(sp)}${sepDayCalc(d).big?'・3倍デー相当（超過分は実質率の半分）':` × ${Math.round(sepEff())}%`}／月内累積（実質） ${money(sepCumEff(d))}`:`実質率未設定／月内累積（総額） ${money(sepCum(d))}`}</small></div>`:''}<div style="text-align:right"><small class="muted">決済益（確定）${xs.length>=2?` ${xs.length}件`:''}</small><div class="big ${cls(gn)}" style="font-size:22px">${money(gn)}</div></div></div>${rows?`<div class="muted" style="margin-top:6px;font-size:12px">付与スワップ（未確定）</div>${rows}`:''}${rowsSep?`<div class="muted sep-color" style="margin-top:6px;font-size:12px">別枠（${esc(sepName())}）の付与スワップ（未確定）</div>${rowsSep}`:''}${stl||exr?`<div class="muted" style="margin-top:6px;font-size:12px">決済益（確定）${xs.length>=2?`（${xs.length}件・ペア別小計つき）`:''}</div>${stl}${exr}`:''}${cdl}${!rows&&!rowsSep&&!stl&&!exr&&!cdl?'<p class="muted">スワップ・損益はありません。</p>':''}${pendingNote(d)}<p class="muted" style="margin:8px 0 0">タップで閉じる</p>`}
 function actualSwap(b,p,d){const a=db.dailyEntries.filter(e=>e.date===d&&e.type==='swap'&&e.broker===b&&e.pair===p);return a.length?a.reduce((v,e)=>v+Number(e.amount||0)*(e.asTotal?1:actualDays(p,d)),0):null}
-function avgRate(b,p,s,d){const mv=Number(db.avgManual&&db.avgManual[[b,p,s].join('|')]);if(mv>0)return mv;let w=0,q=0;for(const x of db.openingPositions)if(x.broker===b&&x.pair===p&&x.side===s&&x.date<=d){q+=x.qty;w+=x.qty*x.avg}for(const t of db.trades)if(t.broker===b&&t.pair===p&&t.side===s&&t.action==='新規'&&t.date<=d&&t.qty>0&&t.rate>0){q+=t.qty;w+=t.qty*t.rate}return q?w/q:null}
+function avgRate(b,p,s,d){const pm=posManualOf(b,p,s);if(pm&&pm.avg!=null&&Number(pm.avg)>0)return Number(pm.avg);const mv=Number(db.avgManual&&db.avgManual[[b,p,s].join('|')]);if(mv>0)return mv;let w=0,q=0;for(const x of db.openingPositions)if(x.broker===b&&x.pair===p&&x.side===s&&x.date<=d){q+=x.qty;w+=x.qty*x.avg}for(const t of db.trades)if(t.broker===b&&t.pair===p&&t.side===s&&t.action==='新規'&&t.date<=d&&t.qty>0&&t.rate>0){q+=t.qty;w+=t.qty*t.rate}return q?w/q:null}
 function quoteOf(pair,side='mid'){const x=db.quotes.find(q=>q.pair===pair);if(!x)return null;const v=side==='bid'?x.bid:side==='ask'?x.ask:null;return Number.isFinite(Number(v))&&Number(v)>0?Number(v):(Number.isFinite(Number(x.value))&&Number(x.value)>0?Number(x.value):null)}
 function toJPY(cur,amount){if(cur==='JPY')return 1;const x=db.quotes.find(q=>q.pair===cur+'/JPY');if(!x)return null;const v=amount>=0?x.bid:x.ask;return Number.isFinite(Number(v))&&Number(v)>0?Number(v):quoteOf(cur+'/JPY')}
 function unrealized(b,p,s){const qty=holding(b,p,s,today()),avg=avgRate(b,p,s,today()),exit=quoteOf(p,s==='売り'?'ask':'bid');if(!qty||avg===null||exit===null)return null;const quotePnl=(s==='売り'?avg-exit:exit-avg)*qty;const c=toJPY(p.split('/')[1],quotePnl);if(c===null)return null;return quotePnl*c}
@@ -534,7 +531,7 @@ async function ocrApply(){importBackup=JSON.stringify(db);if(!ocrState)return;co
  if(nm)anchorAccount();
  let nc=0,nsw=0;for(let k=0;k<((ocrState&&ocrState.cals)||[]).length;k++){const ymEl=$('ocrCalYm'+k),rowsC=[...document.querySelectorAll(`[data-ocr-c][data-k="${k}"]`)].filter(r=>r.querySelector('input[type=checkbox]').checked);if(ymEl&&rowsC.length&&/^\d{4}-\d{2}$/.test(ymEl.value)){const b=db.brokers.find(x=>/ヒロセ/.test(x))||db.brokers[0],all=rowsC.map(r=>{const ins=r.querySelectorAll('input[type=number]');return {date:ymEl.value+'-'+String(r.dataset.ocrC).padStart(2,'0'),d:Number(ins[0].value)||0,e:Number(ins[1].value)||0,ap:r.dataset.ap==='1',raw:r.dataset.raw||'',g:r.dataset.g||'',c:r.dataset.c||'',pair:(r.querySelector('[data-calpair]')||{}).value||''}}),list=all.filter(c=>c.d||c.e);db.calDays=db.calDays||{};for(const c of all){const gv=calTok(c.g||'0'),cv=calTok(c.c||'0');if((gv&&gv.v)||(cv&&cv.v))db.calDays[c.date]={g:c.g,c:c.c};else delete db.calDays[c.date]}if(all.length&&!list.length)nc+=all.length;if(list.length){const sm=ocrState.cals[k].sums;if(sm){db.calSums=db.calSums||{};db.calSums[ymEl.value]={d:sm[0],e:sm[1],f:sm[2],io:sm[3],ts:Date.now()}}takeSnapshot(true);db.settlements=db.settlements.filter(x=>!(x.calImport&&x.broker===b&&list.some(c=>c.date===x.date)));for(const c of list)db.settlements.push({id:Date.now()+Math.random(),broker:b,pair:c.pair||'取引カレンダー',side:'売り',date:c.date,qty:0,fx:c.e,swap:c.d,net:c.d+c.e,recordOnly:true,calImport:true,calApprox:c.ap,calRaw:c.raw,memo:'ヒロセ取引カレンダー（スワップ損益／売買損益）'});nc+=list.length;const ps=list.map(c=>c.pair).filter(Boolean);if(ps.length){db.ui=db.ui||{};db.ui.lastCalPair=ps[ps.length-1]}}}}
  {const sd=$('ocrSwDate'),rowsS=[...document.querySelectorAll('[data-ocr-s]')].filter(r=>r.querySelector('input[type=checkbox]').checked);if(sd&&sd.value&&rowsS.length){const b=db.brokers.find(x=>/ヒロセ/.test(x))||db.brokers[0];for(const r of rowsS){const ins=r.querySelectorAll('input[type=number]'),sell=Number(ins[0].value),buy=Number(ins[1].value);if(!Number.isFinite(sell)||!Number.isFinite(buy))continue;registerSwapRow(b,sd.value,r.dataset.ocrS,sell,buy,r.dataset.days===''?null:Number(r.dataset.days),$('ocrSwDiv').checked,$('ocrSwDays').checked);nsw++}if(nsw){db.ui=db.ui||{};db.ui.lastSwapTs=Date.now()}}}
- $('ocrText').value='';ocrState=null;ocrFails=[];$('ocrPreview').innerHTML='';$('ocrStatus').textContent=`反映しました：${[nm?`証拠金${nm}項目`:'',nr?`レート${nr}ペア${appliedRates.length&&db.calibOn!==false?'（ヒロセ補正を更新）':''}`:'',nc?`取引カレンダー${nc}日`:'',nsw?`スワップ単価${nsw}ペア`:''].filter(Boolean).join('／')||'対象なし'}`;save();if(importBackup&&$('ocrPreview')){$('ocrPreview').innerHTML='<button class="secondary" id="ocrUndo" style="width:100%;margin-top:8px">この取り込みを元に戻す</button>';$('ocrUndo').onclick=()=>{if(!importBackup||!confirm('この取り込みの前の状態に戻します。よろしいですか？'))return;try{db=normalize(JSON.parse(importBackup));importBackup=null;save();$('ocrStatus').textContent='取り込み前の状態に戻しました。'}catch{alert('元に戻せませんでした。')}}}}
+ let released=[],kept=[];if(nm&&db.posManual){for(const k of Object.keys(db.posManual)){const mm=db.posManual[k];if(mm&&mm.lock)kept.push(k);else{released.push(k);delete db.posManual[k];if(db.avgManual)delete db.avgManual[k]}}} $('ocrText').value='';ocrState=null;ocrFails=[];$('ocrPreview').innerHTML='';$('ocrStatus').textContent=`反映しました：${[nm?`証拠金${nm}項目`:'',nr?`レート${nr}ペア${appliedRates.length&&db.calibOn!==false?'（ヒロセ補正を更新）':''}`:'',nc?`取引カレンダー${nc}日`:'',nsw?`スワップ単価${nsw}ペア`:'',released.length?`手動値を解除（証拠金取込優先）：${released.map(k=>k.split('|').slice(1).join(' ')).join('、')}`:'',kept.length?`手動値は固定のため保持：${kept.map(k=>k.split('|').slice(1).join(' ')).join('、')}`:''].filter(Boolean).join('／')||'対象なし'}`;save();if(importBackup&&$('ocrPreview')){$('ocrPreview').innerHTML='<button class="secondary" id="ocrUndo" style="width:100%;margin-top:8px">この取り込みを元に戻す</button>';$('ocrUndo').onclick=()=>{if(!importBackup||!confirm('この取り込みの前の状態に戻します。よろしいですか？'))return;try{db=normalize(JSON.parse(importBackup));importBackup=null;save();$('ocrStatus').textContent='取り込み前の状態に戻しました。'}catch{alert('元に戻せませんでした。')}}}}
 function posSig(){return db.brokers.flatMap(b=>db.pairs.flatMap(p=>['売り','買い'].map(s=>{const q=holding(b,p,s,today());return q>0?b+'|'+p+'|'+s+'|'+q:null}))).filter(Boolean).join(';')}
 function totalUnrealized(){let t=0,any=false;for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い']){const q=holding(b,p,sd,today());if(q<=0)continue;const u=unrealized(b,p,sd);if(u===null)return null;t+=u;any=true}return any?t:null}
 function anchorAccount(){const m=db.margin;if(!m||m.positionPnl==null||m.positionPnl==='')return false;const u=totalUnrealized();if(u===null){delete m.pnlOffset;delete m.posSig;return false}m.pnlOffset=Number(m.positionPnl)-u;m.posSig=posSig();return true}
@@ -645,7 +642,7 @@ function pairBalance(){const out=[],t=today(),mm=t.slice(0,7),mEnd=mm+'-'+String
   out.push({b,p,sides,qty,acc,fx:ok?fx:null,net:ok?acc+fx:null,daily1,mrem,y365,be,bePct,breakDays:ok&&fx<0&&daily1>0?Math.ceil(-fx/daily1):null})}return out}
 function pbLine(PB,b,p,s){const r=PB.find(x=>x.b===b&&x.p===p);if(!r||r.sides[0]!==s)return '';return `<br><small class="muted">受取スワップ ${money(r.acc)}　為替 ${r.fx==null?'—':money(r.fx)}　差引 ${r.net==null?'—':money(r.net)}</small><br><small class="fcst">予定（別枠）：1日 ${money(r.daily1)}／今月残り ${money(r.mrem)}</small>`}
 function renderPairBalance(){const el=$('pairBalance');if(!el)return;const L=pairBalance();if(!L.length){el.innerHTML='<p class="muted">保有建玉がありません。</p>';return}const c=v=>v==null||Math.round(v)===0?'':v<0?'negative':'positive';
- el.innerHTML=L.map(r=>`<div class="item"><div class="row"><b>${esc(r.p)} · ${r.sides.join('・')}</b><small class="muted">${r.qty.toLocaleString()}通貨</small></div><div class="tri" style="margin-top:6px"><div class="k k-swap"><small>受取スワップ</small><b class="${c(r.acc)}">${money(r.acc)}</b></div><div class="k k-gain"><small>為替損益</small><b class="${c(r.fx)}">${r.fx==null?'—':money(r.fx)}</b></div><div class="k k-all"><small>差引（実質）</small><b class="${c(r.net)}">${r.net==null?'—':money(r.net)}</b></div></div><div class="fcst" style="font-size:12px;margin-top:6px">獲得予定のスワップ（別枠・見込み）：1日 ${money(r.daily1)} ／ 今月の残り ${money(r.mrem)} ／ 365日 ${money(r.y365)}</div>${r.breakDays!=null?`<div class="muted" style="font-size:12px">為替差損の回収目安：スワップ約${r.breakDays}日分</div>`:''}${r.be!=null?`<div class="muted" style="font-size:12px">損益分岐レート（スワップ込み）：${r.be.toFixed(pairDec(r.p))}（現在比 ${r.bePct>=0?'+':''}${r.bePct.toFixed(1)}%）</div>`:''}</div>`).join('')+'<div class="muted" style="font-size:11px;margin-top:6px">受取スワップは、初期建玉の累積スワップ＋以降の日次スワップ（実績、なければ予測）の概算です。為替損益は現在レートと平均建値によるアプリ計算で、口座の損益とは差が出ます。</div>'}
+ el.innerHTML=L.map(r=>`<div class="item"><div class="row"><b>${esc(r.p)} · ${r.sides.join('・')}</b><small class="muted">${r.qty.toLocaleString()}通貨</small></div><div class="tri" style="margin-top:6px"><div class="k k-swap"><small>受取スワップ</small><b class="${c(r.acc)}">${money(r.acc)}</b></div><div class="k k-gain"><small>為替損益</small><b class="${c(r.fx)}">${r.fx==null?'—':money(r.fx)}</b></div><div class="k k-all"><small>差引（実質）</small><b class="${c(r.net)}">${r.net==null?'—':money(r.net)}</b></div></div><div class="fcst" style="font-size:12px;margin-top:6px">獲得予定のスワップ（別枠・見込み）：1日 ${money(r.daily1)} ／ 今月の残り ${money(r.mrem)} ／ 365日 ${money(r.y365)}</div>${r.breakDays!=null?`<div class="muted" style="font-size:12px">為替差損の回収目安：スワップ約${r.breakDays}日分</div>`:''}${r.be!=null?`<div class="muted" style="font-size:12px">損益分岐レート（スワップ込み）：${r.be.toFixed(pairDec(r.p))}（現在比 ${r.bePct>=0?'+':''}${r.bePct.toFixed(1)}%）</div>`:''}${(()=>{if(r.sides.length!==1)return '';const d=posPnlDetail(r.b,r.p,r.sides[0],[r]);if(d.avg==null||d.ex==null)return '<div class="muted" style="font-size:12px">平均建値・現在レートが揃うと、建値との差と感応度を表示します</div>';return `<div class="muted" style="font-size:12px">平均建値 ${d.avg.toFixed(4)}／現在 ${d.ex.toFixed(4)}／差 ${d.diff>=0?'+':''}${d.diff.toFixed(4)}（${d.diff>=0?'+':''}${(d.diff/pairPip(r.p)).toFixed(1)}pips／${d.diff>=0?'+':''}${(d.diff/d.avg*100).toFixed(2)}%）${d.sens!=null?`／レート+0.10で約${money(d.sens)}`:''}</div>`})()}</div>`).join('')+'<div class="muted" style="font-size:11px;margin-top:6px">受取スワップは、初期建玉の累積スワップ＋以降の日次スワップ（実績、なければ予測）の概算です。為替損益は現在レートと平均建値によるアプリ計算で、口座の損益とは差が出ます。</div>'}
 // ---- ヒロセ「取引カレンダー」画像の読み取り（日別：スワップ損益・売買損益・決済損益）
 function calGrid(img){const c0=document.createElement('canvas');c0.width=img.width;c0.height=img.height;const x0=c0.getContext('2d',{willReadFrequently:true});x0.drawImage(img,0,0);const D=x0.getImageData(0,0,img.width,img.height).data,W=img.width,H=img.height,mx=(x,y)=>{const i=(y*W+x)*4;return Math.max(D[i],D[i+1],D[i+2])},vl=[],hl=[];
  for(let x=0;x<W;x++){let n=0,t=0;for(let y=Math.round(H*.25);y<Math.round(H*.78);y+=2){t++;const g=mx(x,y);if(g>=25&&g<=75)n++}if(n/t>.6)vl.push(x)}
@@ -754,7 +751,7 @@ function sepForecastEffMonth(mm){const e=sepEff();if(e==null)return null;const t
 function sepLine(actual,fc,ms){const n=sepPairs().length;if(!n)return '';const e=sepEff(),act=Math.round(actual),f=Math.round(actual+fc);let effPart;if(e==null)effPart='　（実質率未設定・総額表示）';else{const actEff=ms?sepActualEffMonths(ms):actual*e/100;if(fc){const fcEff=ms&&ms.length===1?sepForecastEffMonth(ms[0]):fc*e/100*6/7;effPart=`　実質見込み ${money(actEff+fcEff)}（実績分 ${money(actEff)}＋残り予測分 ${money(fcEff)}・3倍デー超過分は実質率の半分で概算）`}else effPart=`　実質見込み ${money(actEff)}（日ごとの実質見込みの合計・3倍デー超過分は実質率の半分）`}return `別枠（${esc(sepName())}）　付与スワップ（総額） ${money(act)}${fc?`　月末見込み（総額） ${money(f)}`:''}${effPart}${ms&&sepConfLine(ms)?`<br>別枠（${esc(sepName())}）　${sepConfLine(ms)}`:''}`}
 function sepRatioHintOld_unused(p){const L=pairBalance().filter(x=>x.p===p&&x.acc>0&&x.net!=null);if(!L.length)return '';const a=L.reduce((x,y)=>x+y.acc,0),n=L.reduce((x,y)=>x+y.net,0);return `現在の建玉：差引÷受取スワップ＝${Math.round(n/a*100)}%`}
 
-// ---- v54: ドルフラン等の表示（取得済みレートのみ使用、追加取得なし）
+// ---- 前版: ドルフラン等の表示（取得済みレートのみ使用、追加取得なし）
 function fxMid(pair){const q=quoteOf(pair);if(q)return q;const f=db.feed&&db.feed[pair];if(f&&f.bid>0&&f.ask>0)return (f.bid+f.ask)/2;const inv=pair.split('/').reverse().join('/'),iq=quoteOf(inv);if(iq)return 1/iq;const inf=db.feed&&db.feed[inv];if(inf&&inf.bid>0&&inf.ask>0)return 2/(inf.bid+inf.ask);const c=crossRate(pair);return c?(c.bid+c.ask)/2:null}
 function fxPrevMid(pair){const q=db.quotes.find(x=>x.pair===pair);if(q&&Number(q.prevValue)>0&&q.prevTs&&Date.now()-q.prevTs<7*86400000)return Number(q.prevValue);return null}
 function fxDerived(){const ut=fxMid('USD/TRY'),ct=fxMid('CHF/TRY'),et=fxMid('EUR/TRY'),eu=fxMid('EUR/USD');
@@ -774,7 +771,7 @@ function renderFxStrength(){const el=$('fxStrength');if(!el)return;const d=fxDer
   h+=`<div class="muted" style="margin-top:6px">前回取得レートが無いため変化率は次回取得から表示します。${dist.length?'<br>'+dist.map(esc).join('<br>'):''}</div>`}
  h+='<div class="muted" style="margin-top:6px;font-size:11px">取得済みレートからの計算です（追加の通信はしません）。ドルリラは中銀管理で緩やかなため、ドルがフラン・ユーロに強いと両ペアは下がりやすくショートに追い風、という読み方です。</div>';
  el.innerHTML=h}
-// ---- v54: 証拠金と不利方向シナリオ
+// ---- 前版: 証拠金と不利方向シナリオ
 function dailySwapEff(){let t=0,sepUnset=false;for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い']){const q=holding(b,p,sd,today());if(q<=0)continue;let v=q/10000*rateAt(b,p,sd,today());if(isSep(p)){const e=sepPairEff(p);if(e==null)sepUnset=true;else v=v*e/100}t+=v}return {v:t,sepUnset}}
 function scenarioRows(){const pos=[];for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い']){const q=holding(b,p,sd,today());if(q<=0)continue;const cur=quoteOf(p,sd==='売り'?'ask':'bid')||fxMid(p),c=toJPY(p.split('/')[1]);if(cur&&c)pos.push({b,p,sd,q,cur,c})}return pos}
 function renderScenario(){const el=$('scenarioBox');if(!el)return;const m=db.margin||{},eq=eqNow(),rq=Number(m.required);
@@ -826,28 +823,96 @@ function renderCalendar(){
  syncMult();
 }
 let editKey=null;
+// ---- v55: 平均建値・数量の手動更新と損益表示
+function posManualOf(b,p,s){const m=db.posManual&&db.posManual[[b,p,s].join('|')];return m&&typeof m==='object'?m:null}
+function posAutoQty(b,p,s,d){
+ const base=db.openingPositions.filter(x=>x.broker===b&&x.pair===p&&x.side===s&&x.date<=d).reduce((a,x)=>a+x.qty,0);
+ return base+db.trades.filter(t=>t.broker===b&&t.pair===p&&t.side===s&&t.date<=d).reduce((a,t)=>a+(t.action==='決済'?-t.qty:t.qty),0)
+}
+function posPnlDetail(b,p,s,PB){
+ const q=holding(b,p,s,today()),avg=avgRate(b,p,s,today()),ex=quoteOf(p,s==='売り'?'ask':'bid'),c=toJPY(p.split('/')[1]),u=unrealized(b,p,s);
+ const r=(PB||[]).find(x=>x.b===b&&x.p===p),single=!!(r&&r.sides.length===1&&r.sides[0]===s);
+ const acc=single?r.acc:null;
+ return {b,p,s,q,avg,ex,c,u,acc,be:single?r.be:null,bePct:single?r.bePct:null,
+  diff:(avg!=null&&ex!=null)?ex-avg:null,
+  sens:(q>0&&c!=null)?(s==='売り'?-1:1)*q*0.10*c:null,
+  total:(u!=null&&acc!=null)?u+acc:null,sep:isSep(p),eff:isSep(p)?sepPairEff(p):null}
+}
+function posDetailHtml(d){
+ const cls=v=>v==null||Math.round(v)===0?'':v<0?'negative':'positive';
+ const fav=d.diff==null?null:(d.s==='売り'?d.diff<0:d.diff>0);
+ let h=`<div class="tri" style="margin-top:6px"><div class="k k-gain"><small>為替損益</small><b class="${cls(d.u)}">${d.u==null?'—':money(d.u)}</b></div><div class="k k-swap"><small>受取スワップ累計</small><b class="${cls(d.acc)}">${d.acc==null?'—':money(d.acc)}</b></div><div class="k k-all"><small>合計（為替＋スワップ）</small><b class="${cls(d.total)}">${d.total==null?'—':money(d.total)}</b></div></div>`;
+ if(d.avg!=null&&d.ex!=null)h+=`<div class="muted" style="font-size:12px;margin-top:4px">平均建値 ${d.avg.toFixed(4)} · 現在 ${d.ex.toLocaleString('ja-JP',{maximumFractionDigits:4})}（${d.s==='売り'?'Ask':'Bid'}）· 差 <span class="${fav?'positive':'negative'}">${d.diff>=0?'+':''}${d.diff.toFixed(4)}（${d.diff>=0?'+':''}${(d.diff/pairPip(d.p)).toFixed(1)}pips／${d.diff>=0?'+':''}${(d.diff/d.avg*100).toFixed(2)}%）</span></div>`;
+ if(d.be!=null)h+=`<div class="muted" style="font-size:12px">スワップ込み損益分岐レート ${d.be.toFixed(pairDec(d.p))}（現在比 ${d.bePct>=0?'+':''}${d.bePct.toFixed(1)}%）</div>`;
+ if(d.sens!=null)h+=`<div class="muted" style="font-size:12px">感応度：レートが+0.10動くと損益は約${money(d.sens)}変わります</div>`;
+ else if(d.q>0&&d.c==null)h+=`<div class="muted" style="font-size:12px">${esc(d.p.split('/')[1])}/JPYの換算レートが無いため、円換算と感応度は表示できません</div>`;
+ if(d.sep&&d.acc!=null)h+=d.eff!=null?`<div class="muted" style="font-size:12px">別枠の実質見込み（受取スワップ×実質率${d.eff}%、為替損益は含みません）：${money(d.acc*d.eff/100)}</div>`:`<div class="muted" style="font-size:12px">別枠ですが実質率が未設定のため、実質見込みは表示できません</div>`;
+ return h
+}
 function renderPositions(){
- let html='',totU=0,anyU=false;const PB=pairBalance();
- const editor=(q,base,avg,sw,eff,manual)=>`<div class="formgrid" style="margin-top:8px"><div><label>修正後の数量（通貨）</label><input type="number" id="posNewQty" step="1" value="${q}"></div><div><label>または増減（マイナス可）</label><div style="display:flex;gap:6px"><input type="number" id="posDelta" step="1" placeholder="例：-2000"><button type="button" class="secondary" id="posSign" style="padding:0 12px">±</button></div></div><div class="wide"><label>この日付から反映</label><input type="date" id="posDate" value="${today()}"></div><div class="wide row" style="gap:8px"><button id="posApply" style="flex:1">数量を反映</button><button class="secondary" id="posCancel" style="flex:1">キャンセル</button></div><div class="wide"><small class="muted">差分は「調整」として取引履歴に記録されます（損益は発生しません）。増減を入力した場合は、増減が優先されます。</small><div id="posError" class="negative"></div></div><div class="wide" style="border-top:1px solid var(--line);padding-top:8px"><b>平均建値（評価損益の基準）</b></div><div><label>平均建値</label><input type="number" id="posAvgManual" step="any" value="${eff===null?'':Number(eff).toFixed(4)}" placeholder="例：60.5648"></div><div class="wide row" style="gap:8px"><button id="posSaveAvg" style="flex:1">平均建値を保存</button>${manual?'<button class="secondary" id="posClearAvg" style="flex:1">自動計算に戻す</button>':''}</div><div class="wide"><small class="muted">入力した平均建値で評価損益を計算します（売りはAsk、買いはBidで評価）。現在レートが更新されるたびに自動で再計算されます。</small><div id="posAvgErr" class="negative"></div></div>${base.length?`<div class="wide" style="border-top:1px solid var(--line);padding-top:8px"><b>初期値の修正</b></div><div><label>初期平均レート</label><input type="number" id="posAvg" step="any" value="${avg===null?'':avg.toFixed(4)}"></div><div><label>初期累積スワップ（円）</label><input type="number" id="posSwap" step="1" value="${sw}"></div><div class="wide"><button id="posSaveInit" class="secondary" style="width:100%">初期値を保存</button><div id="posInitMsg" class="negative"></div></div>`:''}</div>`;
+ let html='',totU=0,anyU=false;const PB=pairBalance(),details=[];
+ const editor=(b,p,s,q,base,avg,sw,eff,manual)=>{
+  const m=posManualOf(b,p,s);
+  return `<div class="formgrid" style="margin-top:8px">
+  <div><label>売買方向</label><select id="posSide"><option value="売り"${s==='売り'?' selected':''}>売り</option><option value="買い"${s==='買い'?' selected':''}>買い</option></select></div>
+  <div><label>ポジション量（通貨、0でポジションなし）</label><input type="number" id="posNewQty" step="1" min="0" value="${q}"></div>
+  <div><label>平均建値（空欄で自動計算）</label><input type="number" id="posAvgManual" step="any" value="${eff===null?'':Number(eff).toFixed(4)}" placeholder="例：61.02"></div>
+  <div><label>この日付から反映</label><input type="date" id="posDate" value="${esc((m&&m.date)||today())}"></div>
+  <div class="wide"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="posLock" style="width:auto"${m&&m.lock?' checked':''}>手動値を固定する（証拠金詳細を取り込んでも手動値を保持）</label></div>
+  <div class="wide"><small class="muted">保存前に変更前→変更後を確認表示します。固定しない場合、証拠金詳細のスクリーンショット取り込み時に手動値は解除され、自動計算（初期建玉＋取引履歴）に戻ります。レート一覧の取り込みでは数量・平均建値は変わりません。</small><div id="posError" class="negative"></div></div>
+  <div class="wide row" style="gap:8px"><button id="posSave" style="flex:1">確認して保存</button><button class="secondary" id="posCancel" style="flex:1">キャンセル</button></div>
+  ${manual?'<div class="wide"><button class="secondary" id="posClearManual" style="width:100%">手動値を解除して自動計算に戻す</button></div>':''}
+  ${base.length?`<div class="wide" style="border-top:1px solid var(--line);padding-top:8px"><b>初期値の修正</b></div><div><label>初期平均レート</label><input type="number" id="posAvg" step="any" value="${avg===null?'':avg.toFixed(4)}"></div><div><label>初期累積スワップ（円）</label><input type="number" id="posSwap" step="1" value="${sw}"></div><div class="wide"><button id="posSaveInit" class="secondary" style="width:100%">初期値を保存</button><div id="posInitMsg" class="negative"></div></div>`:''}</div>`};
  for(let b of db.brokers)for(let p of db.pairs)for(let s of ['売り','買い']){
-  let q=holding(b,p,s,today());if(q<=0)continue;
+  const key=[b,p,s].join('|'),m=posManualOf(b,p,s),open=editKey===key;
+  let q=holding(b,p,s,today());if(q<=0&&!m&&!open)continue;
   const base=db.openingPositions.filter(x=>x.broker===b&&x.pair===p&&x.side===s&&x.date<=today());
   const baseQty=base.reduce((a,x)=>a+x.qty,0);
   const avg=baseQty?base.reduce((a,x)=>a+x.qty*x.avg,0)/baseQty:null;
   const sw=base.reduce((a,x)=>a+Number(x.openingSwap||0),0);
-  const key=[b,p,s].join('|'),open=editKey===key,u=unrealized(b,p,s),eff=avgRate(b,p,s,today()),ex=quoteOf(p,s==='売り'?'ask':'bid'),lcr=lcText(b,p,s,q,ex);if(u!==null){totU+=u;anyU=true}
-  html+=`<div class="item"><div class="row" style="align-items:center;gap:8px"><span><b>${esc(p)}</b> · ${s}<br><small class="muted">${esc(b)}</small></span><span style="text-align:right;margin-left:auto"><strong>${q.toLocaleString()}</strong><small class="muted"> 通貨</small><br><small class="muted">${(q/1000).toLocaleString()}ロット</small>${u===null?`<br><small class="muted">${esc(whyNoEval(b,p,s))}</small>`:`<br><small class="${u<0?'negative':'positive'}">評価 ${money(u)}</small>`}</span><button class="secondary" data-edit-pos="${esc(key)}" style="padding:6px 12px">${open?'閉じる':'修正'}</button></div><small class="muted">平均建値 ${eff===null?'—':eff.toFixed(4)}${db.avgManual&&db.avgManual[key]?'（手入力）':''} · 現在 ${ex===null?'—':ex.toLocaleString('ja-JP',{maximumFractionDigits:4})}（${s==='売り'?'Ask':'Bid'}）${base.length?`<br>初期累積スワップ ${money(sw)}`:''}</small>${lcr?`<br><small class="muted">${lcr}</small>`:''}${pbLine(PB,b,p,s)}${open?editor(q,base,avg,sw,eff,!!(db.avgManual&&db.avgManual[key])):''}</div>`;
+  const d=posPnlDetail(b,p,s,PB),u=d.u,eff=d.avg,ex=d.ex,lcr=q>0?lcText(b,p,s,q,ex):'';
+  if(q>0){details.push(d);if(u!==null){totU+=u;anyU=true}}
+  const manualNote=m?`<br><small class="muted">手動値${m.lock?'（固定中）':'（未固定）'}${m.ts?' · '+esc(new Date(m.ts).toLocaleString('ja-JP'))+'更新':''} · 自動計算では数量 ${posAutoQty(b,p,s,today()).toLocaleString()}通貨</small>`:'';
+  html+=`<div class="item"><div class="row" style="align-items:center;gap:8px"><span><b>${esc(p)}</b> · ${s}${isSep(p)?' <small class="muted">別枠</small>':''}<br><small class="muted">${esc(b)}</small></span><span style="text-align:right;margin-left:auto"><strong>${q.toLocaleString()}</strong><small class="muted"> 通貨</small><br><small class="muted">${(q/1000).toLocaleString()}ロット</small>${q<=0?'<br><small class="muted">ポジションなし（手動で0）</small>':u===null?`<br><small class="muted">${esc(whyNoEval(b,p,s))}</small>`:''}</span><button class="secondary" data-edit-pos="${esc(key)}" style="padding:6px 12px">${open?'閉じる':'修正'}</button></div>${q>0?posDetailHtml(d):''}${lcr?`<br><small class="muted">${lcr}</small>`:''}${manualNote}${open?editor(b,p,s,q,base,avg,sw,eff,!!(m||(db.avgManual&&db.avgManual[key]))):''}</div>`;
  }
- $('positions').innerHTML=positionsSummary(totU,anyU)+(html||'<p class="muted">保有建玉はありません。</p>');
+ // 全ペア合計
+ let totalsHtml='';
+ if(details.length){
+  const fxMiss=details.filter(d=>d.u==null).length;
+  const fxTot=details.reduce((a,d)=>a+(d.u||0),0);
+  const accTot=PB.reduce((a,r)=>a+r.acc,0);
+  const sepDetails=details.filter(d=>d.sep),nonSep=details.filter(d=>!d.sep);
+  const sepEffSet=sepDetails.length&&sepDetails.every(d=>d.eff!=null&&d.acc!=null);
+  const effTot=sepEffSet?nonSep.reduce((a,d)=>a+(d.total||0),0)+sepDetails.reduce((a,d)=>a+d.acc*d.eff/100,0):null;
+  const cls=v=>v<0?'negative':'positive';
+  totalsHtml=`<div class="item"><b>全ペア合計</b><div class="tri" style="margin-top:6px"><div class="k k-gain"><small>為替損益合計</small><b class="${cls(fxTot)}">${money(fxTot)}</b></div><div class="k k-swap"><small>受取スワップ累計</small><b class="${cls(accTot)}">${money(accTot)}</b></div><div class="k k-all"><small>総合計</small><b class="${cls(fxTot+accTot)}">${money(fxTot+accTot)}</b></div></div>${fxMiss?`<div class="muted" style="font-size:12px">為替損益を計算できない建玉が${fxMiss}件あるため、合計は計算できる分のみです</div>`:''}${sepDetails.length?(effTot!=null?`<div class="muted" style="font-size:12px">別枠を実質見込み（受取スワップ×実質率）で見た合計：${money(effTot)}（別枠の為替損益は含みません）</div>`:'<div class="muted" style="font-size:12px">別枠の実質率が未設定のため、実質見込みベースの合計は表示できません</div>'):''}<div class="muted" style="font-size:11px">受取スワップ累計は初期累積スワップ＋以降の日次スワップの概算です。為替損益は現在レート（売りはAsk、買いはBid）と平均建値によるアプリ計算で、口座表示とは差が出ます。</div></div>`;
+ }
+ const addHtml=`<div class="item"><b>ポジションを手動登録／追加</b><div class="formgrid" style="margin-top:6px"><div><label>FX会社</label><select id="posAddBroker">${db.brokers.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div><label>通貨ペア</label><select id="posAddPair">${db.pairs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div><label>売買方向</label><select id="posAddSide"><option value="売り">売り</option><option value="買い">買い</option></select></div><div style="display:flex;align-items:flex-end"><button class="secondary" id="posAddOpen" style="width:100%">編集を開く</button></div></div><small class="muted">保有していないペアでも、数量と平均建値を手動で登録できます。</small></div>`;
+ $('positions').innerHTML=positionsSummary(totU,anyU)+(html||'<p class="muted">保有建玉はありません。</p>')+totalsHtml+addHtml;
  if($('anchorBtn'))$('anchorBtn').onclick=()=>{if(anchorAccount()){save();toast('基準を合わせました')}else alert('現在レートが未登録の建玉があるか、口座のポジション損益が未取り込みのため、基準を合わせられません。')};
  document.querySelectorAll('[data-edit-pos]').forEach(x=>x.onclick=()=>{editKey=editKey===x.dataset.editPos?null:x.dataset.editPos;renderPositions()});
- if($('posApply')){
-  $('posSign').onclick=()=>{const v=$('posDelta').value;$('posDelta').value=v===''?'':String(-Number(v))};
+ if($('posAddOpen'))$('posAddOpen').onclick=()=>{editKey=[$('posAddBroker').value,$('posAddPair').value,$('posAddSide').value].join('|');renderPositions()};
+ if($('posSave')){
   $('posCancel').onclick=()=>{editKey=null;renderPositions()};
-  if($('posSaveAvg'))$('posSaveAvg').onclick=()=>{const v=Number($('posAvgManual').value);if($('posAvgManual').value===''||!(v>0)){$('posAvgErr').textContent='0より大きい平均建値を入力してください。';return}db.avgManual=db.avgManual||{};db.avgManual[editKey]=v;editKey=null;save()};
-  if($('posClearAvg'))$('posClearAvg').onclick=()=>{delete db.avgManual[editKey];editKey=null;save()};
+  if($('posClearManual'))$('posClearManual').onclick=()=>{if(!confirm('手動値を解除して、自動計算（初期建玉＋取引履歴）に戻しますか？'))return;db.posManual=db.posManual||{};delete db.posManual[editKey];if(db.avgManual)delete db.avgManual[editKey];editKey=null;save()};
   if($('posSaveInit'))$('posSaveInit').onclick=()=>{const [b,p,s]=editKey.split('|'),a=Number($('posAvg').value),w=Number($('posSwap').value),M=m=>{$('posInitMsg').textContent=m};if($('posAvg').value===''||!Number.isFinite(a)||a<=0||$('posSwap').value===''||!Number.isFinite(w)){M('平均レート（0より大きい値）と累積スワップを入力してください。');return}db.openingPositions.filter(x=>x.broker===b&&x.pair===p&&x.side===s&&x.date<=today()).forEach((x,i)=>{x.avg=a;x.openingSwap=i?0:w});editKey=null;save()};
-  $('posApply').onclick=()=>{const [b,p,s]=editKey.split('|'),date=$('posDate').value,E=m=>{$('posError').textContent=m};if(!date){E('日付を入力してください。');return}const before=holding(b,p,s,date),dv=$('posDelta').value,delta=dv!==''?Number(dv):Number($('posNewQty').value)-before;if(!Number.isFinite(delta)){E('数量を正しく入力してください。');return}if(delta===0){E('数量が変わっていません。');return}if(before+delta<0){E(`保有数量がマイナスになります（保有 ${before.toLocaleString()}通貨）。`);return}db.trades.push({id:Date.now(),broker:b,pair:p,side:s,action:'調整',date,qty:delta});editKey=null;save()};
+  $('posSave').onclick=()=>{
+   const [b,p,s]=editKey.split('|'),E=m=>{$('posError').textContent=m};
+   const qty=Number($('posNewQty').value),avgRaw=$('posAvgManual').value,avg=avgRaw===''?null:Number(avgRaw),side=$('posSide').value,date=$('posDate').value,lock=$('posLock').checked;
+   if($('posNewQty').value===''||!Number.isFinite(qty)||qty<0){E('数量は0以上の数値を入力してください。');return}
+   if(avg!==null&&(!Number.isFinite(avg)||avg<=0)){E('平均建値は0より大きい値か、空欄（自動計算）にしてください。');return}
+   if(!date){E('反映日を入力してください。');return}
+   const beforeQ=holding(b,p,s,today()),beforeAvg=avgRate(b,p,s,today());
+   const targetQ=side!==s?holding(b,p,side,today()):0;
+   const msg=`${p} の手動値を保存します。\n\n変更前：${s} ${beforeQ.toLocaleString()}通貨／平均建値 ${beforeAvg==null?'—':beforeAvg.toFixed(4)}\n変更後：${side} ${qty.toLocaleString()}通貨／平均建値 ${avg==null?'自動計算':avg.toFixed(4)}（${date}から反映${lock?'・固定':''}）${qty===0?'\n数量0のためポジションなしになります。':''}${side!==s&&targetQ>0?`\n注意：${side}側に既に ${targetQ.toLocaleString()}通貨の建玉があります。手動値で上書きされます。`:''}\n\nよろしいですか？`;
+   if(!confirm(msg))return;
+   db.posManual=db.posManual||{};db.avgManual=db.avgManual||{};
+   const now=Date.now(),newKey=[b,p,side].join('|');
+   if(side!==s){db.posManual[editKey]={qty:0,avg:null,lock,ts:now,date};delete db.avgManual[editKey]}
+   db.posManual[newKey]={qty,avg,lock,ts:now,date};
+   if(avg!=null)db.avgManual[newKey]=avg;else delete db.avgManual[newKey];
+   editKey=null;save()
+  };
  }
 }
 function renderHistories(){
