@@ -1,0 +1,20 @@
+SWAP CALENDAR v50 変更点（2026-12-22）
+
+1. CSVボタンのID重複バグを修正
+   - 「日別実績をCSV保存」: id="exportCsv"（日別実績CSVが出る）
+   - 「取引履歴CSVを書き出す」: id="exportTradesCsv" に改名し、クリック割り当ても分離
+   これで両ボタンがそれぞれ正しいCSVを出すようになります。
+
+2. バージョン参照をv50に統一
+   - manifest / icon / apple-touch-icon の ?v=23 → ?v=50
+   - フッター表示 v49 → v50
+   - sw.js のキャッシュ名 swap-calendar-v49 → swap-calendar-v50
+
+変更していないもの:
+- 保存キー swap-calendar-v3 と既存データ構造（既存データはそのまま使えます）
+- その他の機能・画面
+
+注意:
+- 受け取ったファイル一式に icon-192.png / icon-512.png / icon-maskable-512.png /
+  apple-touch-icon.png が含まれていなかったため、このzipにも入っていません。
+  配置先に既にあるPNGはそのまま残してください。
