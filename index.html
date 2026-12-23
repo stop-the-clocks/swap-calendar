@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=75">
-<link rel="icon" href="icon.svg?v=75" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=75">
+<link rel="manifest" href="manifest.webmanifest?v=76">
+<link rel="icon" href="icon.svg?v=76" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=76">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -306,6 +306,25 @@ html[data-compact="1"] .sep-section{padding:5px 7px}
 html[data-compact="1"] .sep-head .sep-main-inline{font-size:16px}
 html[data-compact="1"] .foldbar{margin-top:4px;font-size:11.5px}
 html[data-compact="1"] .fold-btn{min-height:32px;min-width:40px}
+
+/* v76: 週計コンパクト＋決済入力集約＋見やすさ */
+.wk{display:block;text-align:left;padding:4px 4px 6px}
+.wk-line{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:12px}
+.wk-line .wk-title{font-weight:700;color:var(--text);flex:none}
+.wk-line .wk-sum{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.wk-line button{flex:none;padding:2px 8px;font-size:11px;min-height:28px}
+.wk-detail{margin-top:3px;padding-left:2px}
+.wk-detail .wkp{display:inline-block;margin-right:10px;white-space:nowrap}
+.entry-hub .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.entry-hub .hub-grid button{text-align:left;padding:10px;line-height:1.35}
+.entry-hub .hub-grid small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+@media(max-width:420px){.entry-hub .hub-grid{grid-template-columns:1fr}}
+.card>h2{line-height:1.35}
+.muted{line-height:1.55}
+html[data-compact="1"] .wk{padding:2px 4px 4px}
+html[data-compact="1"] .wk-line{font-size:11.5px}
+html[data-compact="1"] .entry-hub .hub-grid{gap:6px}
+html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
 </style>
 </head>
 <body>
@@ -331,7 +350,7 @@ html[data-compact="1"] .fold-btn{min-height:32px;min-width:40px}
   <div style="text-align:center;margin:-4px 0 8px"><button class="secondary" id="goToday" style="padding:4px 16px">今日</button></div>
   <div id="linkBar" style="display:none;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 8px"></div>
   <div class="calendar" id="calendarGrid"></div>
-  <div class="muted" style="margin-top:8px;font-size:11px;line-height:1.7">凡例：緑＝付与スワップ（未確定・ドルリラ除く）、決＝決済損益、≈＝概算。ドルリラは決済日の「リラ決」のみ表示。<br>タップで編集　長押しで内訳（予定日の金額も）</div>
+  <div class="muted" style="margin-top:8px;font-size:11px;line-height:1.7">凡例：緑＝付与（未確定）、決＝決済、≈＝概算。タップで編集・長押しで内訳</div>
  </div>
  <div class="card">
   <h2 id="selectedTitle">選択日の内訳</h2>
@@ -359,8 +378,20 @@ html[data-compact="1"] .fold-btn{min-height:32px;min-width:40px}
  </div>
 </section>
 <section id="trades" class="tab hidden">
+ <div class="card entry-hub">
+  <h2>決済を入力／取り込む</h2>
+  <div class="muted">決済の入力はここから。方式を選ぶと該当する入力欄へ移動します。取り込んだ内容は反映前に確認できます。</div>
+  <div class="hub-grid">
+   <button type="button" class="secondary" data-entry="calImg">📷 取引カレンダー画像<small>利確・決済した日だけ反映される月間カレンダー</small></button>
+   <button type="button" class="secondary" data-entry="paste">📋 文字を貼り付け<small>カレンダー・スワップ表などを自動判別</small></button>
+   <button type="button" class="secondary" data-entry="pair">通貨別の決済<small>約定履歴／期間集計でペア指定した画面の文字</small></button>
+   <button type="button" class="secondary" data-entry="manual">✎ 手入力<small>為替差損益と決済スワップを直接登録</small></button>
+   <button type="button" class="secondary" data-entry="alloc">通貨ペアごとに振り分け<small>カレンダー合計を通貨別に分ける（取込プレビュー内）</small></button>
+   <button type="button" class="secondary" data-entry="daily">日別実績を入力<small>選択日のスワップ実績・為替差損益など</small></button>
+  </div>
+ </div>
  <div class="card">
-  <h2>画像・テキストの一括取り込み</h2>
+  <h2>取り込み（画像・テキスト）</h2>
   <div id="importStatus" style="margin-bottom:4px"></div>
   <div class="grid2" style="margin-top:6px"><button id="ocrAutoBtn">📷 画像を選ぶ（複数可）</button><button class="secondary" id="ocrPaste">📋 コピーした文字を貼り付け</button></div>
   <input type="file" id="ocrAutoFile" accept="image/*" multiple class="hidden">
@@ -529,7 +560,7 @@ html[data-compact="1"] .fold-btn{min-height:32px;min-width:40px}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v75 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v76 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -801,7 +832,7 @@ function monthParts(m,f={}){const cut=today(),scut=swapToday();let dSwap=0,sAdj=
 function sumParts(ms,f){const t={dSwap:0,sAdj:0,sFx:0,ex:{}};for(const m of ms){const r=monthParts(m,f);t.dSwap+=r.dSwap;t.sAdj+=r.sAdj;t.sFx+=r.sFx;for(const k in r.ex)t.ex[k]=(t.ex[k]||0)+r.ex[k]}t.exTotal=Object.values(t.ex).reduce((a,b)=>a+b,0);t.swap=t.sAdj;t.fx=t.sFx+t.exTotal;t.net=t.gain0=t.sFx+t.sAdj+t.exTotal;/* v73: 決済スワップ(sAdj)は保有中の日次付与(dSwap)が利確時にまとめて反映されたもの。両方を足すと二重計上になるため、swapは決済分のみ、netは決済益(gain)と同値にする。付与累計はswapD(dSwap)を参照 */t.swapD=t.dSwap;t.gain=t.gain0;delete t.gain0;return t}
 const CATALOG=['USD/JPY','EUR/JPY','GBP/JPY','AUD/JPY','NZD/JPY','CAD/JPY','CHF/JPY','TRY/JPY','MXN/JPY','ZAR/JPY','EUR/USD','GBP/USD','AUD/USD','NZD/USD','USD/CAD','USD/CHF','EUR/GBP','EUR/AUD','EUR/CHF','EUR/CAD','EUR/NZD','EUR/TRY','EUR/MXN','EUR/ZAR','GBP/AUD','GBP/CHF','GBP/CAD','AUD/NZD','AUD/CHF','AUD/CAD','NZD/CHF','NZD/CAD','CAD/CHF','CHF/TRY','CHF/MXN','CHF/ZAR','USD/TRY','USD/MXN','USD/ZAR','USD/NOK','USD/SEK','USD/PLN','USD/HUF'];
 const CURRENCIES=['JPY','USD','EUR','GBP','AUD','NZD','CAD','CHF','TRY','MXN','ZAR','NOK','SEK','PLN','HUF','CNH','HKD','SGD'];
-function gainOn(d,confirmedOnly){return db.settlements.filter(x=>x.date===d&&(!confirmedOnly||!isProvisionalSettlement(x))).reduce((a,x)=>a+settlementNet(x),0)+dailyExtras(d)} // v75: 当日・未確定分を確定表示から分離
+function gainOn(d,confirmedOnly){return db.settlements.filter(x=>x.date===d&&(!confirmedOnly||!isProvisionalSettlement(x))).reduce((a,x)=>a+settlementNet(x),0)+dailyExtras(d)} // v76: 当日・未確定分を確定表示から分離
 function provisionalGainOn(d){return db.settlements.filter(x=>x.date===d&&isProvisionalSettlement(x)).reduce((a,x)=>a+settlementNet(x),0)}
 function fetchStatusText(){const f=db.quoteFetch||{},tm=v=>new Date(v).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});let t=f.lastSuccess?`最終取得 ${new Date(f.lastSuccess).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}（${f.updated||0}ペア）`:'まだ取得していません';if(f.error&&(!f.lastSuccess||f.lastAttempt>f.lastSuccess))t+=` ／ 直近の取得失敗：${f.error}`;if(f.missing&&f.missing.length)t+=` ／ 手動レートが必要：${f.missing.join('、')}`;if(f.lastAttempt)t+=` ／ 次回自動取得の目安 ${tm(f.lastAttempt+LIVE_RATES_INTERVAL)}`;return t}
 function ageText(ts){const m=Math.round((Date.now()-ts)/60000);return m<1?'たった今':m<60?m+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'}
@@ -1384,7 +1415,7 @@ function renderPending(){const el=$('heroPending');if(!el)return;if(db.ui&&db.ui
 function weekRow(ds){if(!ds.length)return '';const t=today(),sc=swapToday();let g=0,sw=0,sp=0,spe=0,any=false;const ci=sepClosedInfo();let pg=0;for(const d of ds){if(d<=t){g+=gainOn(d,true);pg+=provisionalGainOn(d);any=true}if(d<=sc){sw+=dailyMain(d);if(!ci||d<=ci.date){sp+=dailySep(d);const c=sepDayCalc(d);if(c.effAmt!=null)spe+=c.effAmt}}}if(!any&&!Math.round(sw)&&!Math.round(sp))return '';const parts=[`確定 <b class="${Math.round(g)>0?'positive':Math.round(g)<0?'negative':''}">${money(g)}</b>`,`付与 <b>${money(sw)}</b>`];if(Math.round(pg))parts.push(`当日未確定 <b>${money(pg)}</b>`);if(sepPairs().length&&sepSettledBasis()){const confW=ds.reduce((a,d)=>{const st2=sepSettleOn(d);return a+(st2?st2.dayNet:0)},0);if(ds.some(d=>sepSettleOn(d)))parts.push(`${esc(sepShort())}決 <b class="sep-color">${money(confW)}</b>`)}
  else if(sepPairs().length&&(Math.round(sp)||ds.some(d=>sepSettleOn(d)))){const ev=sepEff()==null?null:spe;const last=[...ds].reverse().find(d=>d<=sc),cum=last?sepCum(last):0,cumEff=last?sepCumEff(last):0;const confW=ds.reduce((a,d)=>{const st2=sepSettleOn(d);return a+(st2?st2.dayNet:0)},0),hasConf=ds.some(d=>sepSettleOn(d));
    const confTxt=hasConf?`・確定 <b class="sep-color">${money(confW)}</b>`:'';
-   if(ev==null)parts.push(`${esc(sepShort())} <b class="sep-color">${money(sp)}</b><span class="wk-note">総額・月累積${money(cum)}${confTxt}</span>`);else parts.push(`${esc(sepShort())}実 <b class="sep-color">${money(ev)}</b><span class="wk-note">総${money(sp)}・月累積${money(cumEff)}${confTxt}</span>`)}return `<div class="wk"><span class="wk-title">週計</span>${parts.map(x=>`<span class="wkp">${x}</span>`).join('')}</div>`}
+   if(ev==null)parts.push(`${esc(sepShort())} <b class="sep-color">${money(sp)}</b><span class="wk-note">総額・月累積${money(cum)}${confTxt}</span>`);else parts.push(`${esc(sepShort())}実 <b class="sep-color">${money(ev)}</b><span class="wk-note">総${money(sp)}・月累積${money(cumEff)}${confTxt}</span>`)}const detail=!!(db.ui&&db.ui.weekDetail);return `<div class="wk"><div class="wk-line"><span class="wk-title">週計</span><span class="wk-sum">${parts.slice(0,3).join('　')}</span><button type="button" class="secondary" data-week-detail aria-expanded="${detail}" aria-label="週計の詳細を開閉">${detail?'▲':'▼'}</button><button type="button" class="secondary" data-week-hide aria-label="週計を隠す">隠す</button></div>${detail?`<div class="wk-detail">${parts.map(x=>`<span class="wkp">${x}</span>`).join('')}</div>`:''}</div>`}
 function swCmp(b,r,d){const f=(nw,cu)=>cu?`${nw>=cu?'+':''}${((nw-cu)/Math.abs(cu)*100).toFixed(1)}%`:'—',cs=rateAt(b,r.pair,'売り',d),cb=rateAt(b,r.pair,'買い',d),ps=cs?(r.sell-cs)/Math.abs(cs)*100:0,pb=cb?(r.buy-cb)/Math.abs(cb)*100:0,held=['売り','買い'].some(sd=>holding(b,r.pair,sd,today())>0),big=held&&(Math.abs(ps)>=5||Math.abs(pb)>=5);return `現在の単価：${money(cs)} / ${money(cb)}　前回比 ${f(r.sell,cs)} / ${f(r.buy,cb)}${big?' ⚠️ 保有中の通貨ペアで5%以上変わっています':''}`}
 function renderRateHist(){const el=$('rateHist');if(!el)return;const rows=[];for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い']){if(holding(b,p,sd,today())<=0)continue;const L=db.rates.filter(r=>r.broker===b&&r.pair===p&&r.side===sd).sort((x,y)=>x.date.localeCompare(y.date));if(L.length)rows.push({p,sd,L})}
  el.innerHTML=rows.length?rows.map(r=>{const L=r.L.slice(-4),last=L[L.length-1],prev=L.length>1?L[L.length-2]:null,pct=prev&&Number(prev.value)?(Number(last.value)-Number(prev.value))/Math.abs(Number(prev.value))*100:null;return `<div class="item"><div class="row"><b>${esc(r.p)} · ${r.sd}</b><b>${money(last.value)}</b></div><small class="muted">${L.map(x=>`${x.date.slice(5).replace('-','/')} ${money(x.value)}`).join(' → ')}${pct!=null?`　<b class="${pct<0?'negative':'positive'}">${pct>0?'+':''}${pct.toFixed(1)}%</b>`:''}</small></div>`}).join('')+'<div class="muted" style="font-size:11px;margin-top:6px">円／1万通貨／1付与日。スワップ表を取り込むと、値が変わったときだけ履歴に残ります（同じ値は記録しません）。</div>':'<p class="muted">保有中の建玉のスワップ単価の履歴がありません。</p>'}
@@ -1399,13 +1430,21 @@ function yearNet(y){let months=Array.from({length:12},(_,i)=>`${y}-${String(i+1)
 function realizedSwapTotal(){return db.settlements.reduce((a,x)=>a+settlementSwapContribution(x),0)}
 function allNet(){let minDates=[...db.trades.map(x=>x.date),...db.rates.map(x=>x.date),...db.settlements.map(x=>x.date)];if(!minDates.length)return 0;let start=minDates.sort()[0],end=today();let total=0;let d=new Date(start+'T12:00:00');let stop=new Date(end+'T12:00:00');for(;d<=stop;d.setDate(d.getDate()+1)){let ds=d.toLocaleDateString('en-CA');total+=daily(ds)+db.settlements.filter(x=>x.date===ds).reduce((a,x)=>a+settlementFx(x),0)}return total}
 function setTab(name){if(name==='analysis')requestAnimationFrame(()=>{renderSwapForecast();renderPairBalance();renderSepTrend();renderScenario();renderRateHist();renderCalCheck();renderAnalysis();updateFoldSummaries()});document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelector('header').classList.toggle('compact',name==='analysis'||name==='settings');document.querySelectorAll('nav button').forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle('active',a);x.classList.toggle('secondary',!a)})}
+
+function gotoCard(titlePart,focusId){setTab('trades');const h=[...document.querySelectorAll('#trades .card>h2.fold')].find(x=>x.textContent.includes(titlePart));if(h){h.parentElement.classList.remove('collapsed');db.ui=db.ui||{};db.ui.collapsed=db.ui.collapsed||{};if(h.dataset.key)db.ui.collapsed[h.dataset.key]=false;persistQuiet();updateFoldSummaries();h.scrollIntoView({behavior:'smooth',block:'start'})}if(focusId&&$(focusId))setTimeout(()=>$(focusId).focus(),350)}
+document.querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>{const k=b.dataset.entry;
+ if(k==='calImg'){gotoCard('取り込み');$('ocrAutoFile').click()}
+ else if(k==='paste'||k==='pair'){gotoCard('取り込み');$('ocrPaste').click()}
+ else if(k==='alloc'){gotoCard('取り込み');toast('取引カレンダーを取り込むと、プレビューで通貨ペアごとに振り分けられます')}
+ else if(k==='manual'){gotoCard('決済損益の登録','fxPnl')}
+ else if(k==='daily'){setTab('calendar');const el=$('dailyAmount');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus(),350)}}});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function renderCalendar(){
  let [y,m]=currentMonth.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,html=['月','火','水','木','金'].map(x=>`<div class="dow">${x}</div>`).join('');
  for(let i=0;i<(first>4?0:first);i++)html+='<div class="day empty"></div>';
  let wk=[];const flush=()=>{if(db.ui&&db.ui.weekSum===false){wk=[];return}html+=weekRow(wk);wk=[]};
  for(let i=1;i<=daysIn(currentMonth);i++){let wd=new Date(y,m-1,i).getDay();if(wd===0||wd===6)continue;let d=currentMonth+'-'+String(i).padStart(2,'0'),mult=db.multipliers.some(x=>x.date===d&&Number(x.days)!==defaultDays(x.pair,d)),yeL=yearEndLabel(d),v=dailyMain(d),g=d<=today()?gainOn(d):0;html+=`<button class="day ${d===selectedDate?'selected':''} ${d===today()?'today':''}" data-date="${d}" aria-label="${d}の内訳を表示"><span class="num">${i}${d>swapToday()?'<small class="fc">予</small>':''}</span>${yeL?`<span class="mult">${yeL}</span>`:mult?`<span class="mult">付与変更</span>`:''}${d>swapToday()||(!Math.round(v)&&(sepSpan(d)||Math.round(g)))?'':`<span class="amt ${v<0?'negative':'positive'}">付${Math.abs(v)>=10000?cellAmt(v).replace(/^\+/,''):(Math.round(v)||0).toLocaleString()}</span>`}${d>swapToday()?'':sepSpan(d)}${Math.round(g)?gainSpan(d,g):''}${db.settlements.some(x=>calProvisional(x)&&x.date===d)?'<span class="mult">当日・未確定</span>':''}${calApproxOn(d)?'<span class="mult">≈概算</span>':''}${sepSettleSpan(d,g)}${calSplitHtml(d)}</button>`;wk.push(d);if(wd===5)flush()}flush();
- $('calendarGrid').innerHTML=html;document.querySelectorAll('.day[data-date]').forEach(b=>{let tm=null,lp=false;const cn=()=>clearTimeout(tm);b.addEventListener('pointerdown',()=>{lp=false;cn();tm=setTimeout(()=>{lp=true;if(navigator.vibrate)navigator.vibrate(10);peek.innerHTML=peekHTML(b.dataset.date);peek.style.display='block';peek._t=Date.now()},450)});['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=>b.addEventListener(ev,cn));b.addEventListener('contextmenu',e=>e.preventDefault());b.onclick=()=>{if(lp){lp=false;return}selectedDate=b.dataset.date;render()}});
+ $('calendarGrid').innerHTML=html;document.querySelectorAll('[data-week-detail]').forEach(b=>b.onclick=()=>{db.ui=db.ui||{};db.ui.weekDetail=!db.ui.weekDetail;persistQuiet();render()});document.querySelectorAll('[data-week-hide]').forEach(b=>b.onclick=()=>{db.ui=db.ui||{};db.ui.weekSum=false;persistQuiet();render();toast('週計を隠しました（設定で戻せます）')});document.querySelectorAll('.day[data-date]').forEach(b=>{let tm=null,lp=false;const cn=()=>clearTimeout(tm);b.addEventListener('pointerdown',()=>{lp=false;cn();tm=setTimeout(()=>{lp=true;if(navigator.vibrate)navigator.vibrate(10);peek.innerHTML=peekHTML(b.dataset.date);peek.style.display='block';peek._t=Date.now()},450)});['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=>b.addEventListener(ev,cn));b.addEventListener('contextmenu',e=>e.preventDefault());b.onclick=()=>{if(lp){lp=false;return}selectedDate=b.dataset.date;render()}});
  $('monthTitle').textContent=`${y}年 ${m}月`;let total=dailyTotal(selectedDate);$('selectedTitle').textContent=selectedDate+' の内訳';$('selectedTotal').textContent=money(total);{const sw=dailyMain(selectedDate),gn=gainOn(selectedDate,true),pgn=provisionalGainOn(selectedDate),sc=(id,v)=>{$(id).textContent=money(v);$(id).className=Math.round(v)>0?'positive':Math.round(v)<0?'negative':''},hs=sepPairs().length>0,k3=$('selectedTotal').parentElement,grid=k3.parentElement;sc('selSwap',sw);sc('selGain',gn);grid.style.gridTemplateColumns='1fr 1fr';k3.style.display=hs&&!sepSettledBasis()?'':'none';k3.style.gridColumn=hs?'1 / -1':'';{const ci2=sepClosedInfo(),st2=sepSettleOn(selectedDate);k3.querySelector('small').textContent=!hs?'合算':st2?sepName()+' サイクル累積差引（確定）':ci2&&selectedDate>ci2.date?sepName()+' 決済済み':sepName()+(sepEff()!=null?' 実質見込み':' 総額');$('selectedTotal').textContent=money(st2?st2.net:ci2&&selectedDate>ci2.date?0:sepEff()!=null?sepDayCalc(selectedDate).effAmt:dailySep(selectedDate))}$('selectedTotal').className=hs?'sep-color':'';grid.children[0].querySelector('small').textContent=hs?'付与スワップ':'付与スワップ（未確定）';grid.children[1].querySelector('small').textContent=(hs?'決済益(確定)':'決済益（確定）')+(Math.round(pgn)?`・当日未確定 ${money(pgn)} 除く`:'')}
  $('selectedBreakdown').innerHTML=db.pairs.map(p=>({p,v:dailyPair(selectedDate,p)})).filter(x=>Math.round(x.v)&&!(sepSettledBasis()&&isSep(x.p))).map(({p,v})=>{let actual=db.dailyEntries.some(e=>e.date===selectedDate&&e.type==='swap'&&e.pair===p);return `<div class="item row"><span>${esc(p)}${isSep(p)?' ':''} <small class="muted">(${multiplier(p,selectedDate)}日${actual?'・実績':''})</small></span><span style="white-space:nowrap"><strong class="${v<0?'negative':'swap-color'}">${money(v)}</strong> <button class="secondary" data-edit-dayswap="${esc(p)}" style="padding:2px 8px;font-size:12px">✎</button></span></div>`}).join('')+sepDetailLine(selectedDate)+
   ['fx','fee','other'].map(t=>{let v=dailyTypeTotal(selectedDate,t),label={fx:'為替差損益',fee:'手数料・調整額',other:'その他損益'}[t];return v?`<div class="item row"><span>${label}</span><strong class="${v<0?'negative':t==='fx'?'fx-color':'other-color'}">${money(v)}</strong></div>`:''}).join('');
