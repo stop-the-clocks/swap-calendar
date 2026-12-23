@@ -178,21 +178,84 @@ b,strong,.amt,.k b,.hero-total,.hero-fc strong{font-variant-numeric:tabular-nums
 .tri .k b{white-space:nowrap}
 @media(max-width:400px){.sep-main{font-size:20px}.kv{font-size:12px}}
 
-/* v61: 期間区分・セル金額の省略表記 */
+/* v62: 期間区分・セル金額の省略表記 */
 .sep-period{font-weight:700;font-size:12.5px;margin:10px 0 2px;padding-top:8px;border-top:1px dashed rgba(184,92,0,.45);line-height:1.45}
 .sep-period:first-of-type{border-top:none;padding-top:0;margin-top:6px}
 .sep-warn{font-size:11.5px;line-height:1.55;margin-top:8px;color:var(--red,#c0392b);overflow-wrap:anywhere}
 .wk .wkp{display:inline-block;margin-left:10px;white-space:nowrap}
 .wk .wkp:first-child{margin-left:0}
 .day .amt{overflow:hidden;text-overflow:clip}
+
+/* v62: 文字はみ出しゼロ（表示のみ） */
+html,body{max-width:100%;overflow-x:clip}
+img,svg,table,textarea{max-width:100%}
+.card,main,header,section,.item,.row,.kv,.sep-section{min-width:0}
+p,.muted,.notice,.sep-sub,.sep-warn,.heropend,.hero-year{overflow-wrap:anywhere;line-height:1.6}
+button{max-width:100%}
+nav button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar{grid-template-columns:repeat(5,minmax(0,1fr))}
+.day{min-width:0;min-height:88px;padding:5px 2px;gap:2px;overflow:hidden}
+.day.selected{padding:4px 1px}
+.day .num,.day .mult,.day .amt{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.day .amt{font-size:clamp(9px,2.8vw,11.5px);letter-spacing:-.03em}
+.day .amt.long,.day .amt.sepc.long,.day .amt.det.long{font-size:clamp(9px,2.55vw,11px);letter-spacing:-.05em}
+.day .mult{font-size:clamp(9.5px,2.7vw,11px)}
+.wk{display:grid;gap:1px;text-align:left;font-size:12px;line-height:1.55;padding:6px 4px 8px}
+.wk .wk-title{font-weight:700;color:var(--text)}
+.wk .wkp{display:block;margin:0;white-space:normal;overflow-wrap:anywhere}
+.wk .wk-note{color:var(--muted);margin-left:6px;font-size:11.5px}
+.hero-top{gap:10px;align-items:flex-start}
+.hero-top>div:first-child{min-width:0}
+.hero-total{font-size:clamp(26px,8.5vw,34px);white-space:nowrap}
+.hero-fc{flex:0 1 auto;min-width:0;text-align:right}
+.hero-fc small{line-height:1.45;white-space:normal}
+.fc-sub{display:block;font-size:10.5px;opacity:.85}
+.hero-fc strong{display:block;font-size:clamp(15px,4.8vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-line{display:flex;flex-wrap:wrap;gap:2px 12px;line-height:1.55}
+.goal-line span{white-space:nowrap}
+.hero3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.72fr)}
+.hero3 .k,.tri .k,.acct .k,.fc3 .stat,.stats .stat,.septrend-sum .k{min-width:0;overflow:hidden}
+.hero3 .k{padding:8px}
+.hero3 small,.tri small,.acct small,.fc3 small{line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.hero3 strong,.tri b,.acct b,.fc3 strong,.stats .stat strong,.septrend-sum b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero3 strong{font-size:clamp(13px,4.2vw,17px)}
+.acct{grid-template-columns:repeat(3,minmax(0,1fr))}
+.acct b{font-size:clamp(11.5px,3.6vw,13.5px)}
+.tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tri b{font-size:clamp(12.5px,4vw,15px)}
+.sep-main{font-size:clamp(18px,6vw,22px);overflow:hidden;text-overflow:ellipsis}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+.kv .kv-v{overflow:hidden;text-overflow:ellipsis}
+.sep-head{min-width:0}.sep-head>span:first-child{min-width:0;overflow-wrap:anywhere}
+table{table-layout:auto}
+td,th{overflow-wrap:anywhere;min-width:0}
+.rgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto}
+.rgrid2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr)}
+.mtab{grid-template-columns:minmax(0,70px) minmax(0,1fr) minmax(0,1fr)}
+.cchk{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 26px}
+.rgrid>span,.rgrid2>span,.mtab>*,.cchk>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.item .row>*{min-width:0}
+.item .row>span:first-child{overflow-wrap:anywhere}
+.grid2,.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+input,select,textarea{max-width:100%}
+.pill{white-space:nowrap}
+.brand{gap:6px;min-width:0}
+@media(max-width:400px){
+ main{padding:6px}.card{padding:10px}
+ .calendar{gap:3px}.day{min-height:84px;padding:4px 1px}.day.selected{padding:3px 0}
+ header{padding-left:12px;padding-right:12px}
+ .hero3{gap:5px}.hero3 .k{padding:7px 6px}
+ .kv{column-gap:8px}
+}
+html[data-compact="1"] .day{min-height:76px}
 </style>
 </head>
 <body>
 <header>
  <div class="brand">◈ <span>SWAP</span> CALENDAR <span class="pill">PERSONAL</span></div>
- <div class="hero-top"><div><div class="hero-label" id="heroLabel">今月</div><div class="hero-total" id="heroMonth">¥0</div><button class="helpbtn" id="helpBtn" type="button">数字の見かた ⓘ</button> <button class="helpbtn" id="importBtn" type="button">画像を取り込む ⬆</button></div><div class="hero-fc"><small>月末見込み（付与スワップ・未確定）</small><strong id="heroForecast">¥0</strong></div></div>
+ <div class="hero-top"><div><div class="hero-label" id="heroLabel">今月</div><div class="hero-total" id="heroMonth">¥0</div><button class="helpbtn" id="helpBtn" type="button">数字の見かた ⓘ</button> <button class="helpbtn" id="importBtn" type="button">画像を取り込む ⬆</button></div><div class="hero-fc"><small>月末見込み<span class="fc-sub">付与スワップ・未確定</span></small><strong id="heroForecast">¥0</strong></div></div>
  <div class="goal" id="heroGoal"></div>
- <div class="hero3"><div class="k k-swap"><small>付与スワップ（未確定）</small><strong id="heroSwap">¥0</strong></div><div class="k k-gain"><small>決済益（確定）</small><strong id="heroGain">¥0</strong></div><div class="k"><small>保有建玉</small><strong id="heroPositions">0件</strong></div></div>
+ <div class="hero3"><div class="k k-swap"><small>付与スワップ<span class="fc-sub">未確定</span></small><strong id="heroSwap">¥0</strong></div><div class="k k-gain"><small>決済益<span class="fc-sub">確定</span></small><strong id="heroGain">¥0</strong></div><div class="k"><small>保有建玉</small><strong id="heroPositions">0件</strong></div></div>
  <div class="herosep" id="heroSep"></div>  <div class="herosep heropend" id="heroPending"></div>  <div class="hero-year" id="heroYearLine"></div>
  <div class="acct" id="heroAcct"></div>
 </header>
@@ -407,7 +470,7 @@ b,strong,.amt,.k b,.hero-total,.hero-fc strong{font-variant-numeric:tabular-nums
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v61 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v62 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -787,7 +850,7 @@ function eqNow(){const m=db.margin||{};if(m.equity==null||m.equity===''||!Number
 function lcBuffer(){const m=db.margin||{},e=eqNow(),lc=Number(m.losscut)>0?Number(m.losscut):Number(m.required);if(e==null||!(lc>0))return null;return {buf:e-lc,eq:e,lc}}
 function lcText(b,p,s,q,ex){const L=lcBuffer();if(!L||ex==null||!(q>0))return '';if(L.buf<=0)return 'ロスカット水準に到達しています（口座画面で要確認）';const c=toJPY(p.split('/')[1]);if(c==null)return '';const mv=L.buf/(q*c),price=s==='売り'?ex+mv:ex-mv;if(!(price>0))return '';const pct=(price/ex-1)*100;return `ロスカット目安 ${price.toFixed(pairDec(p))}（現在比 ${pct>=0?'+':''}${pct.toFixed(1)}%）`}
 function renderRisk(){const el=$('riskBanner');if(!el)return;const m=db.margin||{},L=lcBuffer(),rq=Number(m.required);if(!L||!(rq>0)){el.style.display='none';return}const ratio=L.eq/rq*100,al=Number(m.alertLevel)>0?Number(m.alertLevel)/rq*100:200;if(ratio>=al){el.style.display='none';return}el.style.display='block';el.textContent=`有効比率 ${ratio.toFixed(0)}%（アラート基準 ${al.toFixed(0)}%）です。ロスカットまでの余裕は ${money(L.buf)}（現在レート換算）`}
-function renderGoal(){const el=$('heroGoal');if(!el)return;const g=Number(db.ui&&db.ui.goalMonth);if(!(g>0)){el.innerHTML='';return}const mm=currentMonth,T=sumParts([mm]),end=mm+'-'+String(daysIn(mm)).padStart(2,'0'),rem=forecastRange(mm+'-01',end),a=T.swapD,pa=Math.max(0,Math.min(100,a/g*100)),pf=Math.max(0,Math.min(100,(a+rem)/g*100));el.innerHTML=`<div>付与スワップ目標 ${money(g)}　実績 ${money(a)}（${(a/g*100).toFixed(0)}%）／見込み ${((a+rem)/g*100).toFixed(0)}%</div><div class="gbar"><i class="f" style="width:${pf}%"></i><i class="a" style="width:${pa}%"></i></div>`}
+function renderGoal(){const el=$('heroGoal');if(!el)return;const g=Number(db.ui&&db.ui.goalMonth);if(!(g>0)){el.innerHTML='';return}const mm=currentMonth,T=sumParts([mm]),end=mm+'-'+String(daysIn(mm)).padStart(2,'0'),rem=forecastRange(mm+'-01',end),a=T.swapD,pa=Math.max(0,Math.min(100,a/g*100)),pf=Math.max(0,Math.min(100,(a+rem)/g*100));el.innerHTML=`<div class="goal-line"><span>付与スワップ目標 ${money(g)}</span><span>実績 ${money(a)}（${(a/g*100).toFixed(0)}%）</span><span>見込み ${((a+rem)/g*100).toFixed(0)}%</span></div><div class="gbar"><i class="f" style="width:${pf}%"></i><i class="a" style="width:${pa}%"></i></div>`}
 function yieldLine(y){const dep=Number(db.margin&&db.margin.deposit);return dep>0&&y?`<div style="margin:6px 0"><b>年利換算 ${(y/dep*100).toFixed(1)}%</b> <small class="muted">（今後365日のスワップ予測 ÷ 預託証拠金。目安）</small></div>`:''}
 function chartSvg(rows){const W=360,H=160,pl=8,pr=8,pt=16,pb=22,n=rows.length,bw=(W-pl-pr)/n,P=v=>Math.max(0,v||0),pos=r=>P(r.g)+P(r.s)+P(r.f),mp=Math.max(1,...rows.map(pos)),mn=Math.max(0,...rows.map(r=>-Math.min(0,r.g||0))),tot=mp+mn,ch=H-pt-pb,y0=pt+ch*mp/tot,sc=v=>ch*v/tot;let g='';rows.forEach((r,i)=>{const x=pl+i*bw+bw*.15,w=bw*.7;let up=y0;const seg=(v,col,op)=>{if(v>0){const h=sc(v);up-=h;g+=`<rect x="${x.toFixed(1)}" y="${up.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"${op?` opacity="${op}"`:''}/>`}};seg(P(r.g),'#0f9d7a');seg(P(r.s),'#5aa9c9',.75);seg(P(r.f),'#c98a1a',.6);const ng=Math.min(0,r.g||0);if(ng<0)g+=`<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${sc(-ng).toFixed(1)}" rx="2" fill="#d64545"/>`;if(r.g)g+=`<text x="${(x+w/2).toFixed(1)}" y="${(r.g>=0?up-3:y0-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="currentColor">${Math.round(r.g/1000)}</text>`;g+=`<text x="${(x+w/2).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${Number(r.m.slice(5))}</text>`});return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="月別の確定損益のグラフ">${g}</svg><div class="muted" style="font-size:11px"><i class="dot" style="background:#0f9d7a"></i>確定（決済益）　<i class="dot" style="background:#5aa9c9"></i>付与スワップ（未確定）　<i class="dot" style="background:#c98a1a"></i>見込み　数字は確定額（千円）</div>`}
 let rateHistOpen=false;
@@ -872,10 +935,10 @@ function calRawLine(x){if(!x.calImport||!x.calRaw)return '';const r=x.calRaw.spl
 function calFExact(x){return !/万/.test((x.calRaw||'').split('|')[2]||'')}
 function settleGroups(d){const m=new Map();for(const x of db.settlements.filter(x=>x.date===d)){const pair=x.pair||'—';if(!m.has(pair))m.set(pair,{pair,n:0,qty:0,fx:0,swap:0,total:0});const a=m.get(pair);a.n++;a.qty+=Number(x.qty||0);a.fx+=Number(x.fx||0);a.swap+=settlementSwapContribution(x);a.total+=Number(x.fx||0)+settlementSwapContribution(x)}return[...m.values()]}
 function settleSummaryHtml(d){const xs=db.settlements.filter(x=>x.date===d);if(xs.length<2)return '';const gs=settleGroups(d),tot=gs.reduce((a,x)=>a+x.total,0);return `<div class="item"><div class="row"><span><b>決済 ${xs.length}件 合計</b></span><b class="${tot>=0?'positive':'negative'}">${money(tot)}</b></div>${gs.map(a=>`<div class="row" style="margin-top:2px"><small class="muted">${esc(a.pair)} 小計（${a.n}件${a.qty?`・${a.qty.toLocaleString()}通貨`:''}）</small><small class="${a.total>=0?'positive':'negative'}"><b>${money(a.total)}</b></small></div>`).join('')}</div>`}
-function cellAmt(v){const a=Math.abs(v);if(a>=10000){const w=(v/10000).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'')+w+'万'}return (v>0?'+':'')+Math.round(v).toLocaleString()}
-function gainSpan(d,g){const n=db.settlements.filter(x=>x.date===d).length;const t='決'+(calApproxOn(d)?'≈':'')+cellAmt(g)+(n>=2?`×${n}`:'');return `<span class="amt gain${t.length>=9?' long':''}">${t}</span>`}
+function cellAmt(v){const a=Math.abs(v);if(a>=100000)return (v>0?'+':'')+Math.round(v/10000)+'万';if(a>=10000){const w=(v/10000).toFixed(1).replace(/\.0$/,'');return (v>0?'+':'')+w+'万'}return (v>0?'+':'')+Math.round(v).toLocaleString()}
+function gainSpan(d,g){const n=db.settlements.filter(x=>x.date===d).length;const t='決'+(calApproxOn(d)?'≈':'')+cellAmt(g)+(n>=2?`×${n}`:'');return `<span class="amt gain${t.length>=8?' long':''}">${t}</span>`}
 function calDayLine(d,only){const xs=db.settlements.filter(x=>x.calImport&&x.date===d),cd=(db.calDays||{})[d];if(!xs.length&&!cd)return '';const D=xs.reduce((a,x)=>a+Number(x.swap||0),0),E=xs.reduce((a,x)=>a+Number(x.fx||0),0),ap=xs.some(x=>x.calApprox&&!calFExact(x))?'≈':'',p=[];if(xs.length&&!only)p.push(`スワップ損益 ${ap}${money(D)}`,`為替差損益 ${ap}${money(E)}`,`決済損益 ${ap}${money(D+E)}`);if(cd&&cd.c&&calTok(cd.c)&&calTok(cd.c).v)p.push(`pips損益 ${calTokShow(cd.c).replace('円','pips')}`);if(cd&&cd.g&&calTok(cd.g)&&calTok(cd.g).v)p.push(`入出金 ${calTokShow(cd.g)}`);return p.length?`<div class="item"><b>ヒロセ取引カレンダー</b><small class="muted" style="display:block">${p.join('／')}</small></div>`:''}
-function calSplitHtml(d){if(db.ui&&db.ui.calSplit===false)return '';const xs=db.settlements.filter(x=>x.calImport&&x.date===d),cd=(db.calDays||{})[d];let h='';const line=t=>`<span class="amt det${t.length>=10?' long':''}">${t}</span>`;const crowded=sepPairs().length&&Math.round(dailySep(d));if(xs.length&&!crowded){const D=xs.reduce((a,x)=>a+Number(x.swap||0),0),E=xs.reduce((a,x)=>a+Number(x.fx||0),0),ap=xs.some(x=>x.calApprox&&!calFExact(x))?'≈':'',sg=v=>cellAmt(v);if(D)h+=line(`スワ${ap}${sg(D)}`);if(E)h+=line(`為替${ap}${sg(E)}`)}if(cd&&cd.g&&calTok(cd.g)&&calTok(cd.g).v)h+=line(`入出${esc(calTokShow(cd.g).replace('円',''))}`);return h}
+function calSplitHtml(d){if(db.ui&&db.ui.calSplit===false)return '';const xs=db.settlements.filter(x=>x.calImport&&x.date===d),cd=(db.calDays||{})[d];let h='';const line=t=>`<span class="amt det${t.length>=9?' long':''}">${t}</span>`;const crowded=sepPairs().length&&Math.round(dailySep(d));if(xs.length&&!crowded){const D=xs.reduce((a,x)=>a+Number(x.swap||0),0),E=xs.reduce((a,x)=>a+Number(x.fx||0),0),ap=xs.some(x=>x.calApprox&&!calFExact(x))?'≈':'',sg=v=>cellAmt(v);if(D)h+=line(`スワ${ap}${sg(D)}`);if(E)h+=line(`為替${ap}${sg(E)}`)}if(cd&&cd.g&&calTok(cd.g)&&calTok(cd.g).v)h+=line(`入出${esc(calTokShow(cd.g).replace('円',''))}`);return h}
 function calApproxOn(d){return db.settlements.some(x=>x.date===d&&x.calApprox&&!calFExact(x))}
 function renderCalCheck(){const el=$('calCheck');if(!el)return;const M=Object.keys(db.calSums||{}).sort().reverse();if(!M.length){el.innerHTML='<p class="muted">取引カレンダー（ヒロセ）を取り込むと、月間合計との照合をここに表示します。</p>';return}
  el.innerHTML=M.map(m=>{const S=db.calSums[m],xs=db.settlements.filter(x=>x.calImport&&x.date.startsWith(m)),d=xs.reduce((a,x)=>a+Number(x.swap||0),0),e=xs.reduce((a,x)=>a+Number(x.fx||0),0),other=db.settlements.filter(x=>!x.calImport&&x.date.startsWith(m)).reduce((a,x)=>a+Number(x.fx||0)+Number(x.swap||0),0),ap=xs.some(x=>x.calApprox),row=(l,h,a)=>`<div class="cchk"><span>${l}</span><span>${money(h)}</span><span>${money(a)}</span><span>${Math.round(h)===Math.round(a)?'✅':'⚠️'}</span></div>`;
@@ -915,13 +978,13 @@ function sepSettleOn(d){const xs=sepSettleList().filter(x=>x.date===d);if(!xs.le
  const sw=cyc.reduce((v,x)=>v+settlementSwapContribution(x),0),fx=cyc.reduce((v,x)=>v+Number(x.fx||0),0);
  const daySw=xs.reduce((v,x)=>v+settlementSwapContribution(x),0),dayFx=xs.reduce((v,x)=>v+Number(x.fx||0),0);
  return {date:d,start,sw,fx,net:sw+fx,pct:sw>0?(sw+fx)/sw*100:null,daySw,dayFx,dayNet:daySw+dayFx,n:xs.length}}
-function sepSettleSpan(d,g){const st=sepSettleOn(d);if(!st)return '';if(Math.round(g)&&Math.round(g)===Math.round(st.dayNet))return '';const t=`${sepShort()}決${cellAmt(st.dayNet)}`;return `<span class="amt sepc${t.length>=10?' long':''}">${t}</span>`}
+function sepSettleSpan(d,g){const st=sepSettleOn(d);if(!st)return '';if(Math.round(g)&&Math.round(g)===Math.round(st.dayNet))return '';const t=`${sepShort()}決${cellAmt(st.dayNet)}`;return `<span class="amt sepc${t.length>=9?' long':''}">${t}</span>`}
 function sepNormalBase(p,d){const key=p+'|'+d;if(key in sepBaseCache)return sepBaseCache[key];const units=[],raws=[];const dt=new Date(d+'T12:00:00');for(let i=0;i<60&&units.length<10;i++,dt.setDate(dt.getDate()-1)){const x=dt.toLocaleDateString('en-CA');if(multiplier(p,x)!==1)continue;const v=dailyPair(x,p);if(!(v>0))continue;const q=sepQty(p,x);raws.push(v);if(q>0)units.push(v/(q/10000))}let base=null;const med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};if(units.length>=3){const q=sepQty(p,d);base=q>0?med(units)*(q/10000):med(raws)}else if(raws.length>=3)base=med(raws);sepBaseCache[key]=base;return base}
 function sepPairDayCalc(p,d){const v=dailyPair(d,p),e=sepPairEff(p);if(e==null)return{v,effAmt:null,big:false,base:null,excess:0};const base=v>0?sepNormalBase(p,d):null;if(base!=null&&base>0&&v>base*SEP_BIG_RATIO){const excess=v-base;return{v,effAmt:base*e/100+excess*e/100*SEP_EXCESS_FACTOR,big:true,base,excess}}return{v,effAmt:v*e/100,big:false,base,excess:0}}
 function sepDayCalc(d){let v=0,effAmt=0,big=false,base=0,excess=0,ok=true;for(const p of sepPairs()){const c=sepPairDayCalc(p,d);v+=c.v;if(c.effAmt==null)ok=false;else effAmt+=c.effAmt;if(c.big){big=true;base+=c.base;excess+=c.excess}}return{v,effAmt:ok?effAmt:null,big,base,excess}}
 function sepCum(d){const ci=sepClosedInfo(),end=ci&&d>ci.date?ci.date:d;let t=0;for(const x of monthDays(d.slice(0,7))){if(x>end)break;t+=dailySep(x)}return t}
 function sepCumEff(d){if(sepEff()==null)return null;const ci=sepClosedInfo(),end=ci&&d>ci.date?ci.date:d;let t=0;for(const x of monthDays(d.slice(0,7))){if(x>end)break;const c=sepDayCalc(x);if(c.effAmt!=null)t+=c.effAmt}return t}
-function sepSpan(d){if(!sepPairs().length)return '';const ci=sepClosedInfo();if(ci&&d>ci.date)return '';const c=sepDayCalc(d),v=c.v;if(!Math.round(v))return '';const ev=c.effAmt;const t=ev==null?`${sepShort()}${cellAmt(v)}`:`${sepShort()}実${cellAmt(ev)}`;return `<span class="amt sepc${t.length>=10?' long':''}">${t}</span>`}
+function sepSpan(d){if(!sepPairs().length)return '';const ci=sepClosedInfo();if(ci&&d>ci.date)return '';const c=sepDayCalc(d),v=c.v;if(!Math.round(v))return '';const ev=c.effAmt;const t=ev==null?`${sepShort()}${cellAmt(v)}`:`${sepShort()}実${cellAmt(ev)}`;return `<span class="amt sepc${t.length>=9?' long':''}">${t}</span>`}
 function sepDetailLine(d){if(!sepPairs().length)return '';const st=sepSettleOn(d);let settleHtml='';
  if(st)settleHtml=`<div class="item row sep-section"><span>${esc(sepName())}（別枠）決済・確定 <small class="muted">${st.date} 決済</small></span><span style="text-align:right"><strong class="sep-color">差引 ${money(st.net)}</strong><br><small class="muted">累積スワップ（確定・総額） ${money(st.sw)}／為替損益 ${money(st.fx)}${st.pct!=null?`／実質率（実績） ${Math.round(st.pct)}%`:''}</small></span></div>`;
  const ci=sepClosedInfo();if(ci&&d>ci.date)return settleHtml;
@@ -941,7 +1004,7 @@ function sepForecastMonth(mm){if(sepClosedInfo())return 0;const t=today(),tm=tom
 function sepActualEffMonths(ms){if(sepEff()==null)return null;const t=swapToday(),ci=sepClosedInfo(),cap=ci&&ci.date<t?ci.date:t;let sum=0;for(const m of ms)for(const d of monthDays(m))if(d<=cap){const c=sepDayCalc(d);if(c.effAmt!=null)sum+=c.effAmt}return sum}
 function sepForecastEffMonth(mm){const e=sepEff();if(e==null)return null;if(sepClosedInfo())return 0;const tm=tomorrow(),end=mm+'-'+String(daysIn(mm)).padStart(2,'0');if(tm>end)return 0;let t=0;for(let d=new Date((tm<mm+'-01'?mm+'-01':tm)+'T12:00:00'),en=new Date(end+'T12:00:00');d<=en;d.setDate(d.getDate()+1)){const ds=d.toLocaleDateString('en-CA');for(const b of db.brokers)for(const p of sepPairs()){const pe=sepPairEff(p);if(pe==null)continue;const q=['売り','買い'].reduce((a,sd)=>a+(holding(b,p,sd,today())>0?holding(b,p,sd,today())/10000*rateAt(b,p,sd,today()):0),0),v=q*multiplier(p,ds);if(!(v>0)){t+=v*pe/100;continue}const base=sepNormalBase(p,ds);t+=base!=null&&base>0&&v>base*SEP_BIG_RATIO?base*pe/100+(v-base)*pe/100*SEP_EXCESS_FACTOR:v*pe/100}}return t}
 
-// v61: 期間区分の集計（決済日が期間内の別枠決済のみ。ヒロセ期間集計と突き合わせるための区分）
+// v62: 期間区分の集計（決済日が期間内の別枠決済のみ。ヒロセ期間集計と突き合わせるための区分）
 function sepSumList(xs){const sw=xs.reduce((a,x)=>a+settlementSwapContribution(x),0),fx=xs.reduce((a,x)=>a+Number(x.fx||0),0);return{sw,fx,net:sw+fx,n:xs.length,pct:sw>0?(sw+fx)/sw*100:null,approx:xs.some(x=>x.calApprox&&!calFExact(x))}}
 function sepPeriodSum(ms){return sepSumList(sepSettleList().filter(x=>ms.includes(x.date.slice(0,7))))}
 function sepUnassignedCal(ms){const xs=db.settlements.filter(x=>x.calImport&&x.date<=today()&&ms.includes(x.date.slice(0,7))&&!isSep(x.pair));return{n:xs.length,net:xs.reduce((a,x)=>a+Number(x.fx||0)+Number(x.swap||0),0)}}
@@ -1052,8 +1115,8 @@ function renderPairMeta(){const el=$('pairMetaList');if(!el)return;el.innerHTML=
 // ---- 反映待ちスワップ／週計／スワップ単価の推移
 function renderPending(){const el=$('heroPending');if(!el)return;if(db.ui&&db.ui.swapDelay===false){el.textContent='';return}const a=swapToday(),t=today();let sum=0,first=null;const d=new Date(a+'T12:00:00');for(;;){d.setDate(d.getDate()+1);const ds=d.toLocaleDateString('en-CA');if(ds>t)break;if(first===null)first=ds;sum+=daily(ds)}el.textContent=first&&Math.round(sum)?`反映待ちのスワップ ${money(sum)}（${swapReflectAt(first)} に口座へ反映予定）`:''}
 function weekRow(ds){if(!ds.length)return '';const t=today(),sc=swapToday();let g=0,sw=0,sp=0,spe=0,any=false;const ci=sepClosedInfo();for(const d of ds){if(d<=t){g+=gainOn(d);any=true}if(d<=sc){sw+=dailyMain(d);if(!ci||d<=ci.date){sp+=dailySep(d);const c=sepDayCalc(d);if(c.effAmt!=null)spe+=c.effAmt}}}if(!any&&!Math.round(sw)&&!Math.round(sp))return '';const parts=[`確定 <b class="${Math.round(g)>0?'positive':Math.round(g)<0?'negative':''}">${money(g)}</b>`,`付与 <b>${money(sw)}</b>`];if(sepPairs().length&&(Math.round(sp)||ds.some(d=>sepSettleOn(d)))){const ev=sepEff()==null?null:spe;const last=[...ds].reverse().find(d=>d<=sc),cum=last?sepCum(last):0,cumEff=last?sepCumEff(last):0;const confW=ds.reduce((a,d)=>{const st2=sepSettleOn(d);return a+(st2?st2.dayNet:0)},0),hasConf=ds.some(d=>sepSettleOn(d));
-   const confTxt=hasConf?`／確定分 <b class="sep-color">${money(confW)}</b>${ci?'・見込み分 '+money(0):''}`:'';
-   parts.push(ev==null?`${esc(sepShort())} <b class="sep-color">${money(sp)}</b>（総額・実質率未設定／月内累積 ${money(cum)}${confTxt}）`:`${esc(sepShort())}実 <b class="sep-color">${money(ev)}</b>（総${money(sp)}／月内累積・実質 ${money(cumEff)}${confTxt}）`)}return `<div class="wk">週計　${parts.map(x=>`<span class="wkp">${x}</span>`).join('')}</div>`}
+   const confTxt=hasConf?`　確定分 <b class="sep-color">${money(confW)}</b>${ci?'・見込み分 '+money(0):''}`:'';
+   if(ev==null){parts.push(`${esc(sepShort())} <b class="sep-color">${money(sp)}</b><span class="wk-note">総額・実質率未設定</span>`);parts.push(`月内累積 <b>${money(cum)}</b>${confTxt}`)}else{parts.push(`${esc(sepShort())}実 <b class="sep-color">${money(ev)}</b><span class="wk-note">総${money(sp)}</span>`);parts.push(`月内累積・実質 <b>${money(cumEff)}</b>${confTxt}`)}}return `<div class="wk"><span class="wk-title">週計</span>${parts.map(x=>`<span class="wkp">${x}</span>`).join('')}</div>`}
 function swCmp(b,r,d){const f=(nw,cu)=>cu?`${nw>=cu?'+':''}${((nw-cu)/Math.abs(cu)*100).toFixed(1)}%`:'—',cs=rateAt(b,r.pair,'売り',d),cb=rateAt(b,r.pair,'買い',d),ps=cs?(r.sell-cs)/Math.abs(cs)*100:0,pb=cb?(r.buy-cb)/Math.abs(cb)*100:0,held=['売り','買い'].some(sd=>holding(b,r.pair,sd,today())>0),big=held&&(Math.abs(ps)>=5||Math.abs(pb)>=5);return `現在の単価：${money(cs)} / ${money(cb)}　前回比 ${f(r.sell,cs)} / ${f(r.buy,cb)}${big?' ⚠️ 保有中の通貨ペアで5%以上変わっています':''}`}
 function renderRateHist(){const el=$('rateHist');if(!el)return;const rows=[];for(const b of db.brokers)for(const p of db.pairs)for(const sd of ['売り','買い']){if(holding(b,p,sd,today())<=0)continue;const L=db.rates.filter(r=>r.broker===b&&r.pair===p&&r.side===sd).sort((x,y)=>x.date.localeCompare(y.date));if(L.length)rows.push({p,sd,L})}
  el.innerHTML=rows.length?rows.map(r=>{const L=r.L.slice(-4),last=L[L.length-1],prev=L.length>1?L[L.length-2]:null,pct=prev&&Number(prev.value)?(Number(last.value)-Number(prev.value))/Math.abs(Number(prev.value))*100:null;return `<div class="item"><div class="row"><b>${esc(r.p)} · ${r.sd}</b><b>${money(last.value)}</b></div><small class="muted">${L.map(x=>`${x.date.slice(5).replace('-','/')} ${money(x.value)}`).join(' → ')}${pct!=null?`　<b class="${pct<0?'negative':'positive'}">${pct>0?'+':''}${pct.toFixed(1)}%</b>`:''}</small></div>`}).join('')+'<div class="muted" style="font-size:11px;margin-top:6px">円／1万通貨／1付与日。スワップ表を取り込むと、値が変わったときだけ履歴に残ります（同じ値は記録しません）。</div>':'<p class="muted">保有中の建玉のスワップ単価の履歴がありません。</p>'}
