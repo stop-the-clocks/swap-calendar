@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=57">
-<link rel="icon" href="icon.svg?v=57" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=57">
+<link rel="manifest" href="manifest.webmanifest?v=58">
+<link rel="icon" href="icon.svg?v=58" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=58">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -138,6 +138,22 @@ html[data-compact="1"] .card{padding:11px}
 html[data-compact="1"] .day{min-height:66px}
 html[data-compact="1"] button{min-height:40px}
 @media(min-width:600px){.day{min-height:88px}.day .amt{font-size:12.5px}}
+
+/* 別枠（ドルリラなど）実質スワップ推移 */
+.septrend-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.septrend-tools .sp{flex:1}
+.septrend-tools button{min-height:36px;padding:6px 12px;font-size:13px}
+.septrend-tools button.on{background:var(--gold);color:#17212b}
+.septrend-tools button:disabled{opacity:.45}
+.septrend-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.septrend-sum .k{background:var(--kBg,#f5f7f9);border-radius:10px;padding:7px 8px;border-top:3px solid #d97a16;min-width:0}
+.septrend-sum small{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+.septrend-sum b{font-size:15px;white-space:nowrap}
+.septrend-detail{margin-top:8px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;font-size:13px;line-height:1.65}
+.septrend-detail button{min-height:36px;padding:6px 12px;font-size:12.5px;margin-top:6px}
+.septrend-badge{display:inline-block;background:#efe6f7;color:#6d3ba3;border-radius:6px;padding:0 7px;font-size:11.5px;font-weight:700}
+html[data-theme="dark"] .septrend-badge{background:#37284d;color:#d3b8f5}
+.septrend-legend{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -255,7 +271,7 @@ html[data-compact="1"] button{min-height:40px}
 </section>
 <section id="analysis" class="tab hidden">
  <div class="card"><h2>集計期間</h2><div class="formgrid"><div class="wide"><label>集計</label><select id="analysisPeriod"><option value="month">月別</option><option value="year">年間</option><option value="all">通算</option></select></div></div><div class="anrow" id="anNav"><button class="secondary" id="anPrev" type="button" aria-label="前へ">‹</button><div><label>年</label><select id="analysisYear"></select></div><div id="anMonthWrap"><label>月</label><select id="analysisMonth"></select></div><button class="secondary" id="anNext" type="button" aria-label="次へ">›</button></div><div class="muted" id="anLabel" style="margin-top:6px"></div></div>
- <div class="card"><h2>スワップ見込み（保有数量×登録単価）</h2><div id="swapForecast"></div><div class="muted">現在の建玉数量と、登録済みの売買別スワップ単価から試算します。単価未登録の建玉は見込みに含まれません。将来の単価変更・為替会社の付与日変更は反映されない概算です。</div></div><div class="card"><h2>為替損益とスワップのバランス</h2><div id="pairBalance"></div></div>  <div class="card"><h2>証拠金と不利方向シナリオ</h2><div id="scenarioBox"></div></div>  <div class="card"><h2>スワップ単価の推移（保有中）</h2><div id="rateHist"></div></div>  <div class="card"><h2>ヒロセ取引カレンダーとの照合</h2><div id="calCheck"></div></div>  <div class="card"><h2>損益サマリー</h2><div id="summary"></div></div><div class="card"><h2>実現損益の内訳</h2><div id="breakdown"></div></div><div class="card"><h2>月別の内訳</h2><div id="monthlyBreakdown"></div></div>
+ <div class="card"><h2>スワップ見込み（保有数量×登録単価）</h2><div id="swapForecast"></div><div class="muted">現在の建玉数量と、登録済みの売買別スワップ単価から試算します。単価未登録の建玉は見込みに含まれません。将来の単価変更・為替会社の付与日変更は反映されない概算です。</div></div><div class="card"><h2>為替損益とスワップのバランス</h2><div id="pairBalance"></div></div>  <div class="card"><h2>別枠の実質スワップ推移</h2><div id="sepTrend"></div></div>  <div class="card"><h2>証拠金と不利方向シナリオ</h2><div id="scenarioBox"></div></div>  <div class="card"><h2>スワップ単価の推移（保有中）</h2><div id="rateHist"></div></div>  <div class="card"><h2>ヒロセ取引カレンダーとの照合</h2><div id="calCheck"></div></div>  <div class="card"><h2>損益サマリー</h2><div id="summary"></div></div><div class="card"><h2>実現損益の内訳</h2><div id="breakdown"></div></div><div class="card"><h2>月別の内訳</h2><div id="monthlyBreakdown"></div></div>
  <div class="card"><h2>通貨ペア別</h2><div id="pairAnalysis"></div></div>
  <div class="card"><h2>FX会社別</h2><div id="brokerAnalysis"></div></div>
  <div class="card"><h2>月別グラフ</h2><div id="monthChart"></div></div>  <div class="card"><h2>月別スワップ・実現損益</h2><div id="monthAnalysis"></div></div>
@@ -362,7 +378,7 @@ html[data-compact="1"] button{min-height:40px}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v57 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v58 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -868,6 +884,48 @@ function sepForecastMonth(mm){const t=today(),tm=tomorrow(),end=mm+'-'+String(da
 function sepActualEffMonths(ms){if(sepEff()==null)return null;const t=swapToday();let sum=0;for(const m of ms)for(const d of monthDays(m))if(d<=t){const c=sepDayCalc(d);if(c.effAmt!=null)sum+=c.effAmt}return sum}
 function sepForecastEffMonth(mm){const e=sepEff();if(e==null)return null;const tm=tomorrow(),end=mm+'-'+String(daysIn(mm)).padStart(2,'0');if(tm>end)return 0;let t=0;for(let d=new Date((tm<mm+'-01'?mm+'-01':tm)+'T12:00:00'),en=new Date(end+'T12:00:00');d<=en;d.setDate(d.getDate()+1)){const ds=d.toLocaleDateString('en-CA');for(const b of db.brokers)for(const p of sepPairs()){const pe=sepPairEff(p);if(pe==null)continue;const q=['売り','買い'].reduce((a,sd)=>a+(holding(b,p,sd,today())>0?holding(b,p,sd,today())/10000*rateAt(b,p,sd,today()):0),0),v=q*multiplier(p,ds);if(!(v>0)){t+=v*pe/100;continue}const base=sepNormalBase(p,ds);t+=base!=null&&base>0&&v>base*SEP_BIG_RATIO?base*pe/100+(v-base)*pe/100*SEP_EXCESS_FACTOR:v*pe/100}}return t}
 function sepLine(actual,fc,ms){const n=sepPairs().length;if(!n)return '';const e=sepEff(),act=Math.round(actual),f=Math.round(actual+fc);let effPart;if(e==null)effPart='　（実質率未設定・総額表示）';else{const actEff=ms?sepActualEffMonths(ms):actual*e/100;if(fc){const fcEff=ms&&ms.length===1?sepForecastEffMonth(ms[0]):fc*e/100*6/7;effPart=`　実質見込み ${money(actEff+fcEff)}（実績分 ${money(actEff)}＋残り予測分 ${money(fcEff)}・3倍デー超過分は実質率の半分で概算）`}else effPart=`　実質見込み ${money(actEff)}（日ごとの実質見込みの合計・3倍デー超過分は実質率の半分）`}return `別枠（${esc(sepName())}）　付与スワップ（総額） ${money(act)}${fc?`　月末見込み（総額） ${money(f)}`:''}${effPart}${ms&&sepConfLine(ms)?`<br>別枠（${esc(sepName())}）　${sepConfLine(ms)}`:''}`}
+// ---- 別枠（ドルリラなど）実質スワップ推移（表示のみ・保存項目なし） ----
+let sepTrendDays=30,sepTrendMode='eff',sepTrendSel=null;
+function sepTrendSeries(n,end){const out=[],dt=new Date(end+'T12:00:00');dt.setDate(dt.getDate()-(n-1));for(let i=0;i<n;i++){const d=dt.toLocaleDateString('en-CA'),c=sepDayCalc(d);const big=c.big||sepPairs().some(pp=>{const pv=dailyPair(d,pp),bs=pv>0?sepNormalBase(pp,d):null;return bs!=null&&bs>0&&pv>bs*SEP_BIG_RATIO});out.push({d,v:c.v,eff:c.effAmt,big,base:c.base,excess:c.excess});dt.setDate(dt.getDate()+1)}return out}
+function sepTrendValue(x,mode,e){return mode==='eff'&&e!=null&&x.eff!=null?x.eff:x.v}
+function sepTrendStats(series60,days,mode,e){const val=x=>sepTrendValue(x,mode,e),sum=a=>a.reduce((t,x)=>t+val(x),0),disp=series60.slice(-days),s7=sum(series60.slice(-7)),s30=sum(series60.slice(-30)),sd=sum(disp);return{disp,sumDisp:sd,avgDisp:days?sd/days:0,sum7:s7,sum30:s30,avg30:s30/30}}
+function sepPositionValue(){let t=0,ok=false;for(const p of sepPairs()){const q=sepQty(p,today()),cur=fxMid(p),c=toJPY(p.split('/')[1]);if(q>0&&cur>0&&c>0){t+=q*cur*c;ok=true}}return ok&&t>0?t:null}
+function sepTrendSvg(disp,mode,e,sel){const W=360,H=168,pl=6,pr=6,pt=18,pb=24,n=disp.length,bw=(W-pl-pr)/Math.max(1,n),vals=disp.map(x=>sepTrendValue(x,mode,e)),mx=Math.max(0,...vals),mn=Math.min(0,...vals),tot=(mx-mn)||1,ch=H-pt-pb,y0=pt+ch*mx/tot,sc=v=>ch*Math.abs(v)/tot;let g=`<line x1="${pl}" y1="${y0.toFixed(1)}" x2="${W-pr}" y2="${y0.toFixed(1)}" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/>`;
+ if(mx>0)g+=`<text x="${pl}" y="12" font-size="10" fill="currentColor" opacity=".7">最大 ${money(mx)}</text>`;
+ if(mn<0)g+=`<text x="${W-pr}" y="${H-14}" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">最小 ${money(mn)}</text>`;
+ const step=n>45?10:n>20?7:2;
+ disp.forEach((x,i)=>{const v=vals[i],cx=pl+i*bw+bw/2,w=Math.max(2,bw*.68),bx=cx-w/2,h=sc(v),col=v<0?'#d64545':x.big?'#8e44ad':'#d97a16';
+  if(Math.round(v)!==0)g+=`<rect x="${bx.toFixed(1)}" y="${(v>=0?y0-h:y0).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1.5,h).toFixed(1)}" rx="1.5" fill="${col}"/>`;
+  else g+=`<rect x="${bx.toFixed(1)}" y="${(y0-1).toFixed(1)}" width="${w.toFixed(1)}" height="2" fill="currentColor" opacity=".35"/>`;
+  if(x.d===sel)g+=`<rect x="${(pl+i*bw+.5).toFixed(1)}" y="${pt-4}" width="${Math.max(3,bw-1).toFixed(1)}" height="${ch+8}" fill="none" stroke="var(--gold,#d9ad57)" stroke-width="1.6" rx="3"/>`;
+  g+=`<rect x="${(pl+i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-pb+4}" fill="transparent" data-sep-day="${x.d}" style="cursor:pointer"><title>${x.d} ${money(v)}${x.big?'（3倍デー相当）':''}</title></rect>`;
+  if(i%step===0||i===n-1)g+=`<text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">${Number(x.d.slice(5,7))}/${Number(x.d.slice(8))}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sepName())}の日別${mode==='eff'?'実質見込み':'総額'}スワップ推移グラフ">${g}</svg>`}
+function renderSepTrend(){const el=$('sepTrend');if(!el)return;
+ if(!sepPairs().length){el.innerHTML='<p class="muted">設定タブで通貨ペアを「別枠」にすると、ここに日別の実質スワップ推移を表示します（ドルリラなど、為替差損で相殺されやすいペア向け）。</p>';return}
+ const e=sepEff(),mode=e==null?'gross':sepTrendMode,days=sepTrendDays===60?60:30,end=swapToday(),series60=sepTrendSeries(60,end),st=sepTrendStats(series60,days,mode,e),disp=st.disp;
+ if(!sepTrendSel||!disp.some(x=>x.d===sepTrendSel))sepTrendSel=end;
+ const sel=disp.find(x=>x.d===sepTrendSel)||disp[disp.length-1],hasData=disp.some(x=>Math.round(x.v)!==0);
+ const btn=(attr,val,label,on,dis)=>`<button type="button" class="secondary${on?' on':''}" data-${attr}="${val}" aria-pressed="${on?'true':'false'}"${dis?' disabled':''}>${label}</button>`;
+ let h=`<div class="septrend-tools" role="group" aria-label="表示切替">${btn('sep-mode','eff','実質見込み',mode==='eff',e==null)}${btn('sep-mode','gross','総額',mode==='gross',false)}<span class="sp"></span>${btn('sep-days','30','30日',days===30,false)}${btn('sep-days','60','60日',days===60,false)}</div>`;
+ h+=`<div style="font-size:13px"><b>${esc(sepName())}</b>　${mode==='eff'?'実質見込み':'総額'}ベース・直近${days}日（${disp[0].d}〜${end}）${e==null?'　<span class="muted">実質率未設定のため総額で表示しています</span>':''}</div>`;
+ h+=sepTrendSvg(disp,mode,e,sel.d);
+ h+=`<div class="septrend-legend"><i class="dot" style="background:#d97a16"></i>通常日　<i class="dot" style="background:#8e44ad"></i>3倍デー相当（超過分は実質率の半分で計算）${disp.some(x=>sepTrendValue(x,mode,e)<0)?'　<i class="dot" style="background:#d64545"></i>マイナス':''}　棒をタップするとその日の内訳が出ます。0円の日も軸上に表示します。</div>`;
+ if(!hasData)h+='<p class="muted" style="margin-top:6px">この期間の付与データがまだありません。スワップ単価と建玉、または日別実績を登録すると推移が表示されます。</p>';
+ const avgLabel=`1日あたり平均（直近${days}日）`;
+ h+=`<div class="septrend-sum"><div class="k"><small>${avgLabel}</small><b class="sep-color">${money(st.avgDisp)}</b></div><div class="k"><small>直近7日合計</small><b class="sep-color">${money(st.sum7)}</b></div><div class="k"><small>直近30日合計</small><b class="sep-color">${money(st.sum30)}</b></div></div>`;
+ const pv=sepPositionValue();
+ if(pv)h+=`<div style="font-size:13px;margin-top:8px">年率換算 <b class="sep-color">${(st.avg30*365/pv*100).toFixed(1)}%</b> <span class="muted">（直近30日の1日平均×365÷建玉評価額 ${money(pv)}・現在レート概算／${mode==='eff'?'実質':'総額'}ベース）</span></div>`;
+ const rates=sepPairs().map(p=>{const pe=sepPairEff(p),a=sepActualEff(p);return `${esc(p)} 設定実質率 ${pe==null?'未設定':Math.round(pe)+'%'}／実績推定 ${a?Math.round(a.pct)+'%（決済'+a.n+'件）':'データ不足'}`}).join('<br>');
+ h+=`<div class="muted" style="font-size:12px;margin-top:8px">${rates}</div>`;
+ const how=e==null?'実質率未設定':sel.big?`通常分 ${money(sel.base)} × 実質率${Math.round(e)}%＋超過分 ${money(sel.excess)} × ${Math.round(e*SEP_EXCESS_FACTOR*10)/10}%（実質率の半分）`:`総額 ${money(sel.v)} × 実質率${Math.round(e)}%`;
+ h+=`<div class="septrend-detail"><b>${sel.d}</b>${sel.big?' <span class="septrend-badge">3倍デー相当</span>':''}<br>総額 <b>${money(sel.v)}</b>${e==null?'':`　実質見込み <b class="sep-color">${money(sel.eff)}</b>`}<br><span class="muted">${how}</span><br><button type="button" class="secondary" data-sep-open="${sel.d}">カレンダーでこの日を開く</button></div>`;
+ h+='<div class="muted" style="font-size:11.5px;margin-top:6px">平均は土日（0円）を含む暦日平均です。実質見込みは設定実質率による目安で、実際の為替差損とは一致しません。</div>';
+ el.innerHTML=h;
+ el.querySelectorAll('[data-sep-mode]').forEach(b=>b.onclick=()=>{sepTrendMode=b.dataset.sepMode;renderSepTrend()});
+ el.querySelectorAll('[data-sep-days]').forEach(b=>b.onclick=()=>{sepTrendDays=Number(b.dataset.sepDays);renderSepTrend()});
+ el.querySelectorAll('[data-sep-day]').forEach(b=>b.onclick=()=>{sepTrendSel=b.dataset.sepDay;renderSepTrend()});
+ el.querySelectorAll('[data-sep-open]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.sepOpen;currentMonth=selectedDate.slice(0,7);setTab('calendar');render()})}
 function sepRatioHintOld_unused(p){const L=pairBalance().filter(x=>x.p===p&&x.acc>0&&x.net!=null);if(!L.length)return '';const a=L.reduce((x,y)=>x+y.acc,0),n=L.reduce((x,y)=>x+y.net,0);return `現在の建玉：差引÷受取スワップ＝${Math.round(n/a*100)}%`}
 
 // ---- 前版: ドルフラン等の表示（取得済みレートのみ使用、追加取得なし）
@@ -920,7 +978,7 @@ function monthNet(m){return monthActualSwap(m)+monthActualFx(m)}
 function yearNet(y){let months=Array.from({length:12},(_,i)=>`${y}-${String(i+1).padStart(2,'0')}`);return months.reduce((a,m)=>a+monthNet(m),0)}
 function realizedSwapTotal(){return db.settlements.reduce((a,x)=>a+x.swap,0)}
 function allNet(){let minDates=[...db.trades.map(x=>x.date),...db.rates.map(x=>x.date),...db.settlements.map(x=>x.date)];if(!minDates.length)return 0;let start=minDates.sort()[0],end=today();let total=0;let d=new Date(start+'T12:00:00');let stop=new Date(end+'T12:00:00');for(;d<=stop;d.setDate(d.getDate()+1)){let ds=d.toLocaleDateString('en-CA');total+=daily(ds)+db.settlements.filter(x=>x.date===ds).reduce((a,x)=>a+x.fx,0)}return total}
-function setTab(name){if(name==='analysis')requestAnimationFrame(()=>{renderSwapForecast();renderPairBalance();renderRateHist();renderCalCheck();renderAnalysis()});document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelector('header').classList.toggle('compact',name==='analysis'||name==='settings');document.querySelectorAll('nav button').forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle('active',a);x.classList.toggle('secondary',!a)})}
+function setTab(name){if(name==='analysis')requestAnimationFrame(()=>{renderSwapForecast();renderPairBalance();renderSepTrend();renderScenario();renderRateHist();renderCalCheck();renderAnalysis()});document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelector('header').classList.toggle('compact',name==='analysis'||name==='settings');document.querySelectorAll('nav button').forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle('active',a);x.classList.toggle('secondary',!a)})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function renderCalendar(){
  let [y,m]=currentMonth.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,html=['月','火','水','木','金'].map(x=>`<div class="dow">${x}</div>`).join('');
@@ -1128,7 +1186,7 @@ function render(){
   $('heroYearLine').textContent=`${mm.slice(0,4)}年　確定合算 ${money(Ty.gain)} ／ 付与スワップ（未確定） ${money(Ty.swapD)}`}
 
  $('heroPositions').textContent=db.brokers.reduce((a,b)=>a+db.pairs.reduce((v,p)=>v+['売り','買い'].filter(s=>holding(b,p,s,today())>0).length,0),0)+'件';
- applyUi();renderAcct();renderFxStrength();renderRisk();renderSwapBanner();renderGoal();renderPending();renderChecks();renderImportStatus();renderPairMeta();bindAcctEdit();bindSettleEdit();renderLinks();renderSwSetup();renderOpening();renderBulk();renderBackupBanner();if(!$('analysis').classList.contains('hidden')){renderSwapForecast();renderPairBalance();renderScenario();renderRateHist();renderCalCheck();renderAnalysis()}$('settlePreview').textContent=money(Number($('fxPnl').value||0)+Number($('settleSwap').value||0));
+ applyUi();renderAcct();renderFxStrength();renderRisk();renderSwapBanner();renderGoal();renderPending();renderChecks();renderImportStatus();renderPairMeta();bindAcctEdit();bindSettleEdit();renderLinks();renderSwSetup();renderOpening();renderBulk();renderBackupBanner();if(!$('analysis').classList.contains('hidden')){renderSwapForecast();renderPairBalance();renderSepTrend();renderScenario();renderRateHist();renderCalCheck();renderAnalysis()}$('settlePreview').textContent=money(Number($('fxPnl').value||0)+Number($('settleSwap').value||0));
 }
 $('prevMonth').onclick=()=>{let d=new Date(currentMonth+'-01T12:00:00');d.setMonth(d.getMonth()-1);currentMonth=d.toLocaleDateString('en-CA').slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('nextMonth').onclick=()=>{let d=new Date(currentMonth+'-01T12:00:00');d.setMonth(d.getMonth()+1);currentMonth=d.toLocaleDateString('en-CA').slice(0,7);selectedDate=pickDate(currentMonth);render()};
