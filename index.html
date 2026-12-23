@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=63">
-<link rel="icon" href="icon.svg?v=63" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=63">
+<link rel="manifest" href="manifest.webmanifest?v=64">
+<link rel="icon" href="icon.svg?v=64" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=64">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -470,7 +470,7 @@ html[data-compact="1"] .day{min-height:76px}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v63 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v64 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -883,7 +883,7 @@ function pairForecast(b,p,from,to){let t=0;for(const s of ['売り','買い']){c
 function pairBalance(){const out=[],t=today(),mm=t.slice(0,7),mEnd=mm+'-'+String(daysIn(mm)).padStart(2,'0'),tm=tomorrow(),y=new Date(t+'T12:00:00');y.setDate(y.getDate()+365);const yEnd=y.toLocaleDateString('en-CA');
  for(const b of db.brokers)for(const p of db.pairs){const sides=['売り','買い'].filter(s=>holding(b,p,s,t)>0);if(!sides.length)continue;
   const starts=[...db.openingPositions.filter(o=>o.broker===b&&o.pair===p).map(o=>o.date),...db.trades.filter(x=>x.broker===b&&x.pair===p&&x.action==='新規').map(x=>x.date)].sort();let st=starts[0]||t;const cyc=sepCycleStart(b,p);if(cyc&&db.settlements.some(x=>x.pair===p&&x.date<cyc))st=cyc;
-  let acc=db.openingPositions.filter(o=>o.broker===b&&o.pair===p&&o.date>=st).reduce((a,o)=>a+Number(o.openingSwap||0),0);const fromTrade=db.trades.some(x=>x.broker===b&&x.pair===p&&x.action==='新規'&&x.date===st)&&!db.openingPositions.some(o=>o.broker===b&&o.pair===p&&o.date<=st);for(const d=new Date(st+'T12:00:00');;){if(!fromTrade||d.toLocaleDateString('en-CA')!==st)d.setDate(d.getDate()+1);const ds=d.toLocaleDateString('en-CA');if(ds>swapToday())break;acc+=dailyPair(ds,p,b)}acc-=db.settlements.filter(x=>x.broker===b&&x.pair===p&&x.date>=st&&x.date<=t).reduce((v,x)=>v+settlementSwapContribution(x),0); // v63: 決済済み分を除き、現在の建玉に残る累積にする
+  let acc=db.openingPositions.filter(o=>o.broker===b&&o.pair===p&&o.date>=st).reduce((a,o)=>a+Number(o.openingSwap||0),0);const fromTrade=db.trades.some(x=>x.broker===b&&x.pair===p&&x.action==='新規'&&x.date===st)&&!db.openingPositions.some(o=>o.broker===b&&o.pair===p&&o.date<=st);{const d=new Date(st+'T12:00:00');if(!fromTrade)d.setDate(d.getDate()+1);for(;;d.setDate(d.getDate()+1)){const ds=d.toLocaleDateString('en-CA');if(ds>swapToday())break;acc+=dailyPair(ds,p,b)}} // v64: 初日を含める場合も日付を進める（無限ループ修正）acc-=db.settlements.filter(x=>x.broker===b&&x.pair===p&&x.date>=st&&x.date<=t).reduce((v,x)=>v+settlementSwapContribution(x),0); // v63: 決済済み分を除き、現在の建玉に残る累積にする
   let fx=0,ok=true,qty=0;for(const s of sides){qty+=holding(b,p,s,t);const u=unrealized(b,p,s);if(u===null)ok=false;else fx+=u}
   const daily1=sides.reduce((a,s)=>a+holding(b,p,s,t)/10000*rateAt(b,p,s,t),0),mrem=tm<=mEnd?pairForecast(b,p,tm,mEnd):0,y365=pairForecast(b,p,tm,yEnd);
   let be=null,bePct=null;if(sides.length===1){const s=sides[0],q=holding(b,p,s,t),c=toJPY(p.split('/')[1]),avg=avgRate(b,p,s,t),cur=quoteOf(p,s==='売り'?'ask':'bid');if(c&&avg&&q>0&&cur){be=s==='売り'?avg+acc/(q*c):avg-acc/(q*c);bePct=(be/cur-1)*100}}
