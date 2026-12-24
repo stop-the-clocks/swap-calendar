@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=78">
-<link rel="icon" href="icon.svg?v=78" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=78">
+<link rel="manifest" href="manifest.webmanifest?v=79">
+<link rel="icon" href="icon.svg?v=79" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=79">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -325,6 +325,59 @@ html[data-compact="1"] .wk{padding:2px 4px 4px}
 html[data-compact="1"] .wk-line{font-size:11.5px}
 html[data-compact="1"] .entry-hub .hub-grid{gap:6px}
 html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
+
+/* v79: ブラッシュアップ（表示のみ・計算/保存形式は不変） */
+:root{--radius:16px;--radius-s:11px;--shadow:0 1px 2px rgba(20,40,58,.05),0 6px 18px rgba(20,40,58,.06);--sep:#b85c00}
+html:is([data-theme="dark"],[data-theme="sumi"],[data-theme="kon"],[data-theme="midori"],[data-theme="murasaki"]){--shadow:none;--sep:#ffab5e}
+body{letter-spacing:.01em;-webkit-tap-highlight-color:transparent}
+main{padding:10px 10px 4px}
+.card{border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin:0 0 10px}
+.card>h2{font-size:15.5px;font-weight:800;margin:0 0 10px;padding-left:10px;position:relative;line-height:1.4}
+.card>h2::before{content:'';position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--gold)}
+.card>h3,.card h3{font-size:13.5px;font-weight:750}
+.muted{font-size:12px;color:var(--muted)}
+header{border-radius:0 0 18px 18px}
+.hero-total{font-weight:850}
+.hero3 .k,.acct .k,.tri .k,.fc3 .stat,.stats .stat{border-radius:12px}
+nav{box-shadow:0 4px 14px rgba(20,40,58,.07);padding:7px 8px}
+nav button{border-radius:10px;font-weight:700;color:var(--muted);background:transparent;transition:background .15s,color .15s,transform .05s}
+nav button.secondary{background:transparent;color:var(--muted)}
+nav button.active{background:var(--gold);color:#17212b;font-weight:850;box-shadow:0 2px 8px rgba(20,40,58,.18)}
+button{border-radius:var(--radius-s);transition:filter .12s,transform .05s,opacity .12s}
+button:active{transform:scale(.98);filter:brightness(.96)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.day:active{transform:scale(.985)}
+input,select,textarea{border-radius:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent);outline:none}
+input[type=checkbox],input[type=radio]{accent-color:var(--teal,#0f9d7a)}
+details>summary{cursor:pointer;padding:6px 0;font-weight:650}
+table{font-variant-numeric:tabular-nums}
+td,th{border-bottom-color:var(--line)}
+th{font-size:11.5px;color:var(--muted);font-weight:700}
+.item{border-bottom-color:var(--line)}
+.big{letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.day{border-radius:10px}
+.day.selected{box-shadow:0 0 0 1px var(--gold)}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--teal,#0f9d7a)}
+.day.selected.today{box-shadow:inset 0 0 0 1.5px var(--teal,#0f9d7a),0 0 0 1px var(--gold)}
+.sep-color,.day .amt.sepc{color:var(--sep)!important}
+.sep-card{border-left-color:var(--sep)}
+.sep-section{border-left-color:var(--sep)}
+.fold-btn{border-radius:9px}
+.fold-btn:active{transform:scale(.96)}
+.entry-hub .hub-grid button{border:1px solid var(--line);background:var(--kBg,var(--sec));color:var(--text);border-radius:12px}
+.entry-hub .hub-grid button:active{border-color:var(--gold)}
+/* 空状態・状態表示 */
+#ocrStatus:not(:empty),#tradeError:not(:empty){display:block;background:var(--kBg,#f5f7f9);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.6;color:var(--text)}
+#positions>p.muted,#dailyEntryList>p.muted,#tradeHistory>p.muted,#openingList>p.muted,#snapList>p.muted{border:1.5px dashed var(--line);border-radius:12px;padding:14px 12px;text-align:center;font-size:12.5px;margin:4px 0}
+.notice{border-radius:12px}
+.pill{font-weight:700}
+.chip2{border:1px solid var(--line)}
+footer{opacity:.85}
+@media(max-width:400px){main{padding:7px 7px 2px}.card{padding:11px;border-radius:14px}nav button{font-size:13px}}
+html[data-compact="1"] .card{border-radius:12px;box-shadow:none}
+html[data-compact="1"] .card>h2{padding-left:8px}
+@media(prefers-reduced-motion:reduce){button,.day,nav button{transition:none}button:active,.day:active{transform:none}}
 </style>
 </head>
 <body>
@@ -380,7 +433,7 @@ html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
 <section id="trades" class="tab hidden">
  <div class="card entry-hub">
   <h2>決済を入力／取り込む</h2>
-  <div class="muted">決済の入力はここから。方式を選ぶと該当する入力欄へ移動します。取り込んだ内容は反映前に確認できます。</div>
+  <div class="muted">方式を選ぶと入力欄へ移動します。</div>
   <div class="hub-grid">
    <button type="button" class="secondary" data-entry="calImg">📷 取引カレンダー画像<small>利確・決済した日だけ反映される月間カレンダー</small></button>
    <button type="button" class="secondary" data-entry="paste">📋 文字を貼り付け<small>カレンダー・スワップ表などを自動判別</small></button>
@@ -392,7 +445,7 @@ html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
  </div>
  <div class="card">
   <h2>取り込み（画像・テキスト）</h2>
-  <div id="importStatus" style="margin-bottom:4px"></div>
+  <div id="importStatus" style="margin-bottom:4px" aria-live="polite"></div>
   <div class="grid2" style="margin-top:6px"><button id="ocrAutoBtn">📷 画像を選ぶ（複数可）</button><button class="secondary" id="ocrPaste">📋 コピーした文字を貼り付け</button></div>
   <input type="file" id="ocrAutoFile" accept="image/*" multiple class="hidden">
   <div class="muted" style="font-size:12px;margin-top:4px">種類は自動で判別し、まとめて確認→下のボタン1回ですべて反映します（端末内で処理）。</div>
@@ -409,7 +462,7 @@ html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
    <textarea id="swJs" readonly rows="5" style="width:100%;font-size:12px;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:6px"></textarea>
    <div class="grid2" style="margin-top:6px"><button class="secondary" id="swJsCopy" type="button">スクリプトをコピー</button><button class="secondary" id="swIcs" type="button">📅 平日7:30のリマインダーを追加</button></div>
    <label style="display:flex;gap:8px;align-items:center;text-transform:none;margin-top:8px"><input type="checkbox" id="uiSwapRemind" style="width:auto;min-height:0"> 平日の朝8時以降、スワップ表が未更新ならホームに案内を表示</label></div></details>
-  <div class="muted" id="ocrStatus" style="margin-top:6px"></div>
+  <div class="muted" id="ocrStatus" style="margin-top:6px" aria-live="polite"></div>
   <div id="ocrPreview"></div>
   <details id="ocrDetails" style="margin-top:8px"><summary class="muted">うまくいかない場合・文字を直接編集</summary>
    <div class="muted" style="margin:4px 0">読み取り結果はこの欄に文字として入ります。直接貼り付け・修正して「解析」を押せます。</div>
@@ -428,7 +481,7 @@ html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
    <div><label>取引日</label><input type="date" id="tradeDate"></div><div><label>数量（通貨）マイナス可</label><div style="display:flex;gap:6px"><input type="number" id="tradeQty" step="1" placeholder="例：20000"><button type="button" class="secondary" id="tradeQtySign" style="padding:0 12px">±</button></div></div>
     <div class="wide"><label>約定レート（任意・評価損益の計算用）</label><input type="number" id="tradeRate" step="any" placeholder="例：60.12"></div>
   </div>
-  <button id="addTrade" style="width:100%;margin-top:12px">取引を登録</button><div id="tradeError" class="muted"></div>
+  <button id="addTrade" style="width:100%;margin-top:12px">取引を登録</button><div id="tradeError" class="muted" aria-live="polite"></div>
  </div>
  <div class="card"><h2>保有ポジションと損益</h2><div id="positions"></div></div>
  <div class="card">
@@ -560,7 +613,7 @@ html[data-compact="1"] .entry-hub .hub-grid button{padding:7px 9px}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v78 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v79 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
