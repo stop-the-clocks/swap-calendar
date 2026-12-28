@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=89">
-<link rel="icon" href="icon.svg?v=89" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=89">
+<link rel="manifest" href="manifest.webmanifest?v=90">
+<link rel="icon" href="icon.svg?v=90" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=90">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -674,7 +674,7 @@ nav button{padding-left:1px;padding-right:1px;font-size:12.5px;white-space:nowra
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v89 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v90 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -1360,39 +1360,138 @@ function openHelp(){const P=positionPnlNow(),S=unrealizedSwapNow(),v=id=>$(id)?$
 <dt>ロスカット目安 <span class="muted">各建玉の行</span></dt><dd>その建玉の為替だけが動いた場合に、ロスカット水準へ達するレートの概算です（スワップ・スプレッド・他の建玉の変動は考慮しません）。</dd>
 <dt>差引益 <span class="muted">${P&&S?money(P.v+S.v):'—'}</span></dt><dd>ポジション損益＋未決済スワップ。いま全部決済した場合の目安（口座の含み損益）です。</dd>
 <dt>付与スワップ月末見込み <span class="muted">${esc(v('heroForecast'))}</span></dt><dd>付与スワップの今月の実績＋残りの日の予測（黄色の斜体）。未確定の見込みで、合算には入れません。</dd></dl>`)}
-function dataChecks(){const out=[],t=today(),m=db.margin||{},held=[];for(const b of db.brokers)for(const p of db.pairs)for(const s of ['売り','買い']){const q=holding(b,p,s,t);if(q>0)held.push({b,p,s,q})}
- if(held.length&&m.asOfTs){const days=Math.floor((Date.now()-Number(m.asOfTs))/864e5);if(days>=3)out.push({lv:'warn',msg:`口座データが${days}日前の内容です`,sub:'損益・ロスカット余裕が古い可能性があります。取引タブの一括取り込みで更新してください。'})}
- for(const h of held){if(!rateAt(h.b,h.p,h.s,t))out.push({lv:'warn',msg:`スワップ単価が未登録：${h.p} ${h.s}`,sub:'この建玉は予測・見込みに含まれません。設定タブの単価登録、またはスワップ表の取り込みで登録してください。'});if(quoteOf(h.p,h.s==='売り'?'ask':'bid')==null)out.push({lv:'info',msg:`現在レートが未登録：${h.p}`,sub:'評価損益に含まれません（レートの取り込みで解消します）。'})}
- // v73: 取引カレンダーは利確・決済した日だけに反映される仕様（D=決済スワップの累積）。
- // 日次付与の記録が無い日・決済が無い月は異常ではないため警告しない。
- // 本当に問題のあるケース（合計不一致・振り分け超過・未振り分け・概算のまま）だけを出す。
- const cal=db.settlements.filter(x=>x.calImport);
- // (1) 手入力・振り分け・通貨別取込の合計がカレンダー合計を超える日（残差補正でも吸収できない）
- for(const x of cal){const others=db.settlements.filter(y=>!y.calImport&&y.date===x.date&&(y.broker||'')===(x.broker||''));
+function dataChecks(){const out=[],t=today(),m=db.margin||{};
+ const push=(id,lv,msg,sub,jump)=>out.push({id,lv,msg,sub:sub||'',jump:jump||null});
+ const vDate=ds=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(ds||''))return false;const d=new Date(ds+'T12:00:00');return !isNaN(d)&&d.toLocaleDateString('en-CA')===ds};
+ const dDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+ const bizDiff=ds=>{let n=0;const d=new Date(ds+'T12:00:00');for(let i=0;i<800&&d.toLocaleDateString('en-CA')<t;i++){d.setDate(d.getDate()+1);if(d.getDay()%6!==0)n++}return n};
+ const num=v=>v!=null&&v!==''&&Number.isFinite(Number(v));
+ const held=[],neg=[];
+ for(const b of db.brokers)for(const p of db.pairs)for(const s of ['売り','買い']){const q=holding(b,p,s,t);if(q>0)held.push({b,p,s,q});else if(q<0)neg.push({b,p,s,q})}
+ // 高1: 保有マイナス・決済超過・手動固定の古さ
+ for(const h of neg)push('neg-'+h.b+h.p+h.s,'warn',`保有数量がマイナスです：${h.p} ${h.s} ${h.q.toLocaleString()}通貨`,'決済数量が保有を超えているか、手動数量の後に決済を記録した可能性があります。建玉カードの数量と取引履歴を確認してください。',{tab:'calendar'});
+ for(const b of db.brokers)for(const p of db.pairs)for(const s of ['売り','買い']){
+  if(posManualOf(b,p,s))continue;
+  const ev=[];for(const x of db.openingPositions)if(x.broker===b&&x.pair===p&&x.side===s&&vDate(x.date))ev.push({date:x.date,seq:0,d:Number(x.qty||0)});
+  for(const x of db.trades)if(x.broker===b&&x.pair===p&&x.side===s&&vDate(x.date))ev.push({date:x.date,seq:Number(x.id)||0,d:x.action==='決済'?-Math.abs(Number(x.qty||0)):Number(x.qty||0)});
+  ev.sort((a,c)=>a.date.localeCompare(c.date)||a.seq-c.seq);let q=0,bad=null;
+  for(const e of ev){q+=e.d;if(q<0){bad=e.date;break}}
+  if(bad&&!neg.some(h=>h.b===b&&h.p===p&&h.s===s))push('over-'+b+p+s,'warn',`${bad}：決済数量がその時点の保有を超えています（${p} ${s}）`,'初期建玉の登録漏れか、決済数量の入力違いの可能性があります。',{date:bad});
+ }
+ for(const k of Object.keys(db.posManual||{})){const mm=db.posManual[k];if(!mm||typeof mm!=='object')continue;const label=k.split('|').slice(1).join(' ');
+  if(mm.date&&!vDate(mm.date))push('pmdate-'+k,'warn',`手動数量の日付が不正です：${label}`,'建玉カードで手動値を入れ直してください。',{tab:'calendar'});
+  else if(mm.lock&&mm.date&&dDiff(mm.date,t)>90)push('pmold-'+k,'info',`手動数量の固定が${dDiff(mm.date,t)}日前のままです：${label}`,'証拠金取込でも上書きされません。今の保有と合っているか確認してください。',{tab:'calendar'});}
+ {const mis=db.settlements.filter(x=>x.tradeId&&num(x.qty)&&Number(x.qty)>0).map(x=>({x,tr:db.trades.find(y=>String(y.id)===String(x.tradeId))})).filter(o=>o.tr&&Number(o.tr.qty)!==Number(o.x.qty));
+  if(mis.length)push('qtymis','info',`決済記録と取引記録で数量が違うものが${mis.length}件あります`,mis.slice(0,3).map(o=>`${o.x.date} ${o.x.pair||''} 決済${Number(o.x.qty).toLocaleString()}／取引${Number(o.tr.qty).toLocaleString()}`).join('、')+'。保有数量は取引記録側で計算されます。',vDate(mis[0].x.date)?{date:mis[0].x.date}:null)}
+ // 中9: 口座データ鮮度（週末除外）
+ if(held.length&&m.asOfTs){const ds=new Date(Number(m.asOfTs)).toLocaleDateString('en-CA'),bd=bizDiff(ds);if(bd>=3)push('acctold','warn',`口座データが${bd}営業日前の内容です（${ds}）`,'損益・ロスカット余裕が古い可能性があります。取引タブの一括取り込みで更新してください。',{tab:'trades'})}
+ else if(held.length&&(Number(m.equity)||Number(m.deposit)))push('acctnots','info','証拠金の値がありますが、取込日時が記録されていません','古い数字のままになっていないか、証拠金詳細を取り込み直して確認してください。',{tab:'trades'});
+ // 高4: 単価・レート鮮度
+ for(const h of held){
+  const rs=db.rates.filter(x=>x.broker===h.b&&x.pair===h.p&&x.side===h.s&&vDate(x.date)&&x.date<=t).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!rs.length||!rateAt(h.b,h.p,h.s,t))push('rate-'+h.p+h.s,'warn',`スワップ単価が未登録：${h.p} ${h.s}`,'この建玉は予測・見込みに含まれません。設定タブの単価登録、またはスワップ表の取り込みで登録してください。',{tab:'settings'});
+  else if(dDiff(rs[0].date,t)>30)push('rateold-'+h.p+h.s,'info',`スワップ単価が${dDiff(rs[0].date,t)}日前の登録です：${h.p} ${h.s}（${rs[0].date}）`,'単価が変わっていると付与見込みがずれます。スワップ表を取り込み直してください。',{tab:'trades'});
+  if(quoteOf(h.p,h.s==='売り'?'ask':'bid')==null)push('quote-'+h.p,'info',`現在レートが未登録：${h.p}`,'評価損益に含まれません（レートの取り込みで解消します）。',{tab:'trades'});
+  const cur=h.p.split('/')[1];
+  if(cur&&cur!=='JPY'&&toJPY(cur,1)==null)push('fxconv-'+cur,'info',`換算レートが未登録：${cur}/JPY`,'円換算の含み損益・感応度が表示できません。レートを取り込んでください。',{tab:'trades'});
+ }
+ if(held.length&&db.quoteFetch&&db.quoteFetch.lastSuccess){const ds=new Date(Number(db.quoteFetch.lastSuccess)).toLocaleDateString('en-CA'),bd=bizDiff(ds);if(bd>=3)push('quoteold','info',`現在レートの自動取得が${bd}営業日前です（${ds}）`,'評価損益が古いレートで計算されています。レート取得を試してください。',{tab:'trades'})}
+ if(held.length&&(db.marginHist||[]).length){const last=[...db.marginHist].map(x=>x.date).filter(vDate).sort().pop();if(last&&bizDiff(last)>=5)push('histold','info',`証拠金履歴の最終記録が${bizDiff(last)}営業日前です（${last}）`,'証拠金の推移グラフが途切れています。証拠金詳細を取り込むと記録されます。',{tab:'trades'})}
+ // 高5: 保存済み証拠金の内部整合
+ if(Number(m.deposit)||Number(m.equity)||Number(m.floating))for(const w of marginWarnings({deposit:Number(m.deposit)||null,equity:Number(m.equity)||null,required:Number(m.required)||null,ratio:m.ratio!=null?Number(m.ratio):null,floating:m.floating!=null?Number(m.floating):null,positionPnl:m.positionPnl!=null?Number(m.positionPnl):null,unrealizedSwap:m.unrealizedSwap!=null?Number(m.unrealizedSwap):null}))push('marginint-'+w.slice(0,8),'warn','保存済み証拠金：'+w,'手動修正や部分取込でずれた可能性があります。証拠金詳細を取り込み直してください。',{tab:'trades'});
+ // 高2: 重複・未来日・不正日付・非数値
+ const dupCheck=(list,keyFn,label,id)=>{
+  const map=new Map();for(const x of list){const k=keyFn(x);if(!map.has(k))map.set(k,[]);map.get(k).push(x)}
+  const dups=[...map.values()].filter(a=>a.length>1);
+  if(dups.length){const first=dups[0][0];push(id,'warn',`${label}の重複の可能性があります：${dups.length}組`,dups.slice(0,3).map(a=>`${a[0].date} ${a[0].pair||''} ${money(Number(a[0].net!=null?a[0].net:a[0].amount)||0)}×${a.length}件`).join('、')+'。同じ決済を2回記録していないか確認してください（同額の別決済なら問題ありません）。',vDate(first.date)?{date:first.date}:null)}
+ };
+ dupCheck(db.settlements.filter(x=>vDate(x.date)),x=>[x.date,x.broker||'',x.pair||'',x.side||'',x.qty||0,x.fx,x.swap].join('|'),'決済記録','dupsettle');
+ dupCheck(db.dailyEntries.filter(x=>vDate(x.date)),x=>[x.date,x.type,x.broker||'',x.pair||'',x.amount].join('|'),'日別実績','dupdaily');
+ {const fut=[...db.settlements.map(x=>({...x,_k:'決済'})),...db.trades.map(x=>({...x,_k:'取引'})),...db.dailyEntries.map(x=>({...x,_k:'日別実績'}))].filter(x=>vDate(x.date)&&x.date>t);
+  if(fut.length)push('future','warn',`未来日の記録が${fut.length}件あります`,fut.slice(0,3).map(x=>`${x.date} ${x._k} ${x.pair||''}`).join('、')+'。日付の入力違いでないか確認してください。',null);
+  const inv=[...db.settlements.map(x=>({...x,_k:'決済'})),...db.trades.map(x=>({...x,_k:'取引'})),...db.dailyEntries.map(x=>({...x,_k:'日別実績'})),...db.rates.map(x=>({...x,_k:'単価'}))].filter(x=>!vDate(x.date));
+  if(inv.length)push('invdate','warn',`日付が不正な記録が${inv.length}件あります`,inv.slice(0,3).map(x=>`${x._k} ${x.date||'(空)'} ${x.pair||''}`).join('、')+'。集計から外れている可能性があります。',null);
+  const nan=[...db.settlements.filter(x=>!num(x.fx)||!num(x.swap)).map(x=>({...x,_k:'決済'})),...db.dailyEntries.filter(x=>!num(x.amount)).map(x=>({...x,_k:'日別実績'})),...db.trades.filter(x=>!num(x.qty)).map(x=>({...x,_k:'取引'}))];
+  if(nan.length)push('nanamt','warn',`金額・数量が数値でない記録が${nan.length}件あります`,nan.slice(0,3).map(x=>`${x.date||''} ${x._k} ${x.pair||''}`).join('、')+'。0として扱われている可能性があります。',vDate(nan[0].date)?{date:nan[0].date}:null);
+ }
+ // 取引カレンダー系（残差補正前提）
+ const cal=db.settlements.filter(x=>x.calImport&&vDate(x.date));
+ const othersByDay=new Map();
+ for(const y of db.settlements){if(y.calImport||!vDate(y.date))continue;const k=y.date+'|'+(y.broker||'');if(!othersByDay.has(k))othersByDay.set(k,[]);othersByDay.get(k).push(y)}
+ for(const x of cal){const others=othersByDay.get(x.date+'|'+(x.broker||''))||[];
   if(!others.length)continue;
-  const oSw=others.reduce((a,y)=>a+Number(y.swap||0),0),oFx=others.reduce((a,y)=>a+Number(y.fx||0),0);
-  const over=(Math.abs(oSw)>Math.abs(Number(x.swap||0))+1&&Math.sign(oSw)===Math.sign(Number(x.swap||0)))||(Math.abs(oFx)>Math.abs(Number(x.fx||0))+1&&Math.sign(oFx)===Math.sign(Number(x.fx||0)));
-  if(over)out.push({lv:'warn',msg:`${x.date}：振り分け・手入力の合計が取引カレンダーの決済合計を超えています`,sub:`内訳合計 決済スワップ ${money(oSw)}／為替 ${money(oFx)}、カレンダー合計 決済スワップ ${money(Number(x.swap||0))}／為替 ${money(Number(x.fx||0))}。カレンダーは利確・決済した分だけの合計です。内訳にカレンダー外の決済が混ざっていないか、金額が正しいか確認してください。`})}
- // (2) 月間合計（ヒロセ表示）との不一致
- for(const m of Object.keys(db.calSums||{}).sort()){const S=db.calSums[m],xs=cal.filter(x=>x.date.startsWith(m));
-  if(!xs.length)continue;
+  const oSw=others.reduce((a,y)=>a+Number(y.swap||0),0),oFx=others.reduce((a,y)=>a+Number(y.fx||0),0),tol=calIsApprox(x)?100:1;
+  const over=(Math.abs(oSw)>Math.abs(Number(x.swap||0))+tol&&Math.sign(oSw)===Math.sign(Number(x.swap||0)))||(Math.abs(oFx)>Math.abs(Number(x.fx||0))+tol&&Math.sign(oFx)===Math.sign(Number(x.fx||0)));
+  if(over)push('allocover-'+x.date,'warn',`${x.date}：振り分け・手入力の合計が取引カレンダーの決済合計を超えています`,`内訳合計 決済スワップ ${money(oSw)}／為替 ${money(oFx)}、カレンダー合計 決済スワップ ${money(Number(x.swap||0))}／為替 ${money(Number(x.fx||0))}。カレンダーは利確・決済した分だけの合計です。内訳にカレンダー外の決済が混ざっていないか確認してください。`,{date:x.date})}
+ const calMonths=[...new Set(cal.map(x=>x.date.slice(0,7)))].sort();
+ for(const mm of calMonths){const S=(db.calSums||{})[mm],xs=cal.filter(x=>x.date.startsWith(mm));
+  if(!S){push('nosum-'+mm,'info',`${mm}：取引カレンダーの月間合計が未取込です`,'月間合計との照合ができません。カレンダー全体が見えるスクショを取り込むと照合できます。',{tab:'analysis'});continue}
   const d=xs.reduce((a,x)=>a+Number(x.swap||0),0),e=xs.reduce((a,x)=>a+Number(x.fx||0),0);
   const tol=xs.some(calIsApprox)?Math.max(200,xs.length*100):1;
+  const stale=S.ts&&xs.some(x=>Number(x.id)>Number(S.ts)+60000);
   if(Math.abs(d-Number(S.d||0))>tol||Math.abs(e-Number(S.e||0))>tol)
-   out.push({lv:'warn',msg:`${m}：取引カレンダーの取込合計がヒロセの月間合計と合いません`,sub:`取込合計 決済スワップ ${money(d)}／為替 ${money(e)}、ヒロセ月間合計 決済スワップ ${money(Number(S.d||0))}／為替 ${money(Number(S.e||0))}。決済した日の取りこぼし・重複取込・概算（万表記）の誤差が考えられます。集計タブの整合チェックで確認してください。`})}
- // (3) 未振り分け（通貨ペア不明の決済が残っている）
- {const un=cal.filter(x=>x.date<=t&&!isProvisionalSettlement(x)&&settlementPair(x)==='取引カレンダー'&&(Math.round(settlementFx(x))||Math.round(settlementSwapContribution(x))));
-  if(un.length)out.push({lv:'info',msg:`取引カレンダーの決済で通貨ペア未振り分けが${un.length}件あります`,sub:`決済損益 ${money(un.reduce((a,x)=>a+settlementNet(x),0))}。合計には含まれていますが、通貨別の集計・ドルリラの実質率には入っていません。取込プレビューの振り分け、または通貨別取込で分けられます。`})}
- // (4) 概算（万表記）のままの決済
- {const ap=cal.filter(x=>calIsApprox(x)&&x.date<=t);
-  if(ap.length)out.push({lv:'info',msg:`取引カレンダーの決済で概算（万表記）のままが${ap.length}件あります`,sub:'数十円単位の誤差が残ります。ヒロセの日別詳細（円表示）の正確な金額に直すと概算マークが消えます。'})}
- // (5) 日次付与スワップの実績未入力（カレンダーでは補えない。推定で計算中であることの案内のみ）
- {const mm=t.slice(0,7),miss=[];for(let d=new Date(mm+'-01T12:00:00');;d.setDate(d.getDate()+1)){const ds=d.toLocaleDateString('en-CA');if(ds>=t)break;const w=d.getDay();if(w===0||w===6)continue;const any=db.brokers.some(b=>db.pairs.some(p=>['売り','買い'].some(s2=>holding(b,p,s2,ds)>0)));if(!any)continue;if(db.dailyEntries.some(e=>e.date===ds&&e.type==='swap'))continue;if(db.pairs.every(p=>multiplier(p,ds)===0))continue;miss.push(ds)}
-  if(miss.length)out.push({lv:'info',msg:`今月、日次付与スワップの実績が未入力の平日が${miss.length}日あります`,sub:`取引カレンダーは決済した日だけに反映されるため、日次付与の実績はカレンダー取込では補えません。推定値（単価×付与日数）で計算中です：${miss.slice(0,4).map(x=>x.slice(5).replace('-','/')).join('、')}${miss.length>4?' ほか':''}。推定のままでも問題ありませんが、カレンダーの日付をタップして実績を入力すると正確になります。`})}
- // (6) 年末付与日数テーブル（2026年末〜2027年始のみ）の期限
- if(t>='2027-10-01')out.push({lv:'info',msg:'年末付与日数の登録は2026年末〜2027年始分のみです',sub:'2027年末の付与日数（祝日・4日付与）は通常判定で計算されるため、見込みが数日分ずれる場合があります。公式日程が出たら付与日数の日別登録で補正してください。'});
+   push('summis-'+mm,'warn',`${mm}：取引カレンダーの取込合計がヒロセの月間合計と合いません`,`取込合計 決済スワップ ${money(d)}／為替 ${money(e)}、ヒロセ月間合計 決済スワップ ${money(Number(S.d||0))}／為替 ${money(Number(S.e||0))}。${stale?'月間合計を取り込んだ後に新しい決済日が追加されているため、月間合計が古い可能性があります。カレンダーを再取込してください。':'決済した日の取りこぼし・重複取込・概算（万表記）の誤差が考えられます。集計タブの整合チェックで確認してください。'}`,{tab:'analysis'});
+  else if(stale)push('sumstale-'+mm,'info',`${mm}：月間合計が古い可能性があります`,'月間合計の取込後に決済日が追加されています。合計は合っていますが、カレンダーを再取込すると確実です。',{tab:'analysis'});
+ }
+ // 中7: 未振り分け・概算（日付・金額・ジャンプ、大きければwarn）
+ {const un=cal.filter(x=>x.date<=t&&!isProvisionalSettlement(x)&&settlementPair(x)==='取引カレンダー'&&(Math.round(settlementFx(x))||Math.round(settlementSwapContribution(x)))).sort((a,b)=>b.date.localeCompare(a.date));
+  if(un.length){const net=un.reduce((a,x)=>a+settlementNet(x),0);
+   push('unalloc',Math.abs(net)>=50000?'warn':'info',`取引カレンダーの決済で通貨ペア未振り分けが${un.length}件あります（決済損益 ${money(net)}）`,`直近：${un.slice(0,3).map(x=>`${x.date} ${money(settlementNet(x))}`).join('、')}。合計には含まれていますが、通貨別の集計・ドルリラの実質率には入っていません。取込プレビューの振り分け、または通貨別取込で分けられます。`,{date:un[0].date})}}
+ {const ap=cal.filter(x=>calIsApprox(x)&&x.date<=t).sort((a,b)=>b.date.localeCompare(a.date));
+  if(ap.length)push('approx','info',`取引カレンダーの決済で概算（万表記）のままが${ap.length}件あります`,`直近：${ap.slice(0,3).map(x=>`${x.date} ${money(settlementNet(x))}`).join('、')}。数十円単位の誤差が残ります。ヒロセの日別詳細（円表示）の正確な金額に直すと概算マークが消えます。`,{date:ap[0].date})}
+ // 中6: 日次付与実績未入力（決済ベースのドルリラ除外・保有ペアごと・付与日数>0の日だけ・件数が多い時だけ）
+ {const mm=t.slice(0,7),miss=new Set();
+  const entrySet=new Set(db.dailyEntries.filter(e=>e.type==='swap').map(e=>e.date+'|'+(e.broker||'')+'|'+(e.pair||'')));
+  for(let d=new Date(mm+'-01T12:00:00'),g=0;g<40;d.setDate(d.getDate()+1),g++){const ds=d.toLocaleDateString('en-CA');if(ds>=t)break;if(d.getDay()%6===0)continue;
+   for(const b of db.brokers)for(const p of db.pairs){
+    if(isSep(p)&&sepSettledBasis())continue;
+    if(multiplier(p,ds)<=0)continue;
+    if(!['売り','買い'].some(s2=>holding(b,p,s2,ds)>0))continue;
+    if(entrySet.has(ds+'|'+b+'|'+p))continue;
+    miss.add(ds)}}
+  const missArr=[...miss].sort();
+  if(missArr.length>=5)push('dailymiss','info',`今月、日次付与スワップの実績が未入力の平日が${missArr.length}日あります（推定で計算中）`,`取引カレンダーは決済した日だけに反映されるため、日次付与の実績はカレンダー取込では補えません。推定のままでも問題ありません：${missArr.slice(0,4).map(x=>x.slice(5).replace('-','/')).join('、')} ほか。正確にしたい日はカレンダーの日付をタップして実績を入力できます。`,{date:missArr[0]})}
+ // 高3: バックアップ・容量・自動保存・隔離
+ const hasData=db.trades.length||db.settlements.length||db.dailyEntries.length||db.openingPositions.length||(db.marginHist||[]).length||held.length;
+ if(hasData){
+  let lb=0;try{lb=Number(localStorage.getItem('swap-calendar-lastbackup')||0)}catch{}
+  if(!lb)push('backupnone','warn','まだバックアップを保存していません','端末の保存領域が消えると記録も消えます。設定タブからバックアップJSONを保存してください。',{tab:'settings'});
+  else{const bd=Math.floor((Date.now()-lb)/864e5);if(bd>=14)push('backupold','warn',`前回のバックアップから${bd}日経っています`,'設定タブからバックアップJSONを保存してください。',{tab:'settings'})}
+  let mainLen=0;try{mainLen=(localStorage.getItem(KEY)||'').length}catch{}
+  const ks=snapKeys(),snapLen=ks.reduce((a,k)=>a+snapSize(k),0);
+  if(mainLen>1500000)push('capmain','warn',`本体データが約${Math.round(mainLen/1024)}KBと大きくなっています`,'保存容量の上限に近づくと保存に失敗します。バックアップJSONを保存し、古い記録の整理を検討してください。',{tab:'settings'});
+  else if(mainLen>1000000)push('capmain','info',`本体データが約${Math.round(mainLen/1024)}KBです`,'容量に余裕があるうちにバックアップJSONを保存しておくと安心です。',{tab:'settings'});
+  if(!ks.length)push('snapnone','info','自動保存（履歴）がありません','次回保存時に作られます。念のためバックアップJSONも保存してください。',{tab:'settings'});
+  else if(snapLen>1800000)push('snapcap','info',`自動保存が${ks.length}世代・約${Math.round(snapLen/1024)}KB（上限約2MBに接近）`,'古い世代から自動で削除されます。本体データには影響しません。',{tab:'settings'});
+  let corruptN=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY+'-corrupt-'))corruptN++}}catch{}
+  if(corruptN)push('corruptkeys','warn',`隔離保管された壊れたデータが${corruptN}件残っています`,'復元が済んでいれば問題ありませんが、容量を使います。設定タブの自動保存・復元まわりを確認してください。',{tab:'settings'});
+ }
+ // 低11: 追加ゾーン形式・実質率・証拠金履歴上限
+ {const zt=String((db.ui&&db.ui.eurZones)||'').trim();
+  if(zt){const parts=zt.split(/[,、\n]/).map(x=>x.trim()).filter(Boolean),bad=parts.filter(x=>!/^\d+(?:\.\d+)?\s*[-~〜]\s*\d+(?:\.\d+)?$/.test(x));
+   if(bad.length)push('eurzones','info','ユーロリラ追加ゾーンの形式が読み取れません',`「${bad[0]}」など${bad.length}件。「55.34-55.40, 55.57-55.70」の形式で設定タブに入力してください。`,{tab:'settings'})}}
+ if(isSep('USD/TRY')){const e=sepPairEff('USD/TRY'),a=sepActualEff('USD/TRY');
+  if(e==null)push('effnone','info','ドルリラの実質率が未設定です','実質見込みが表示できません。設定タブの「分けて表示する通貨ペア」で実質率（15〜30%程度）を入れてください。',{tab:'settings'});
+  else if(a&&Math.abs(a.pct-e)>=10)push('effgap','info',`ドルリラの実質率（設定${Math.round(e)}%）と実績（${Math.round(a.pct)}%）の差が大きめです`,'設定タブで実績を反映できます。見直しの目安にしてください。',{tab:'settings'})}
+ if((db.marginHist||[]).length>=380)push('histcap','info',`証拠金履歴が${db.marginHist.length}件（上限400件に接近）`,'400件を超えると古い記録から削除されます。長期の推移を残したい場合はバックアップJSONを保存してください。',{tab:'settings'});
+ if(t>='2027-10-01')push('yearend','info','年末付与日数の登録は2026年末〜2027年始分のみです','2027年末の付与日数（祝日・4日付与）は通常判定で計算されるため、見込みが数日分ずれる場合があります。公式日程が出たら付与日数の日別登録で補正してください。',{tab:'settings'});
  return out}
-function renderChecks(){const el=$('dataChecks');if(!el)return;const L=dataChecks(),n=L.filter(x=>x.lv==='warn').length,nav=document.querySelector('nav button[data-tab="settings"]');if(nav)nav.dataset.n=String(n);const h=document.querySelector('#settings .card>h2');if(h&&/データの点検/.test(h.textContent))h.textContent='データの点検'+(L.length?`（${L.length}件）`:'');el.innerHTML=L.length?L.map(x=>`<div class="chk"><i>${x.lv==='warn'?'⚠️':'ℹ️'}</i><div>${esc(x.msg)}<small>${esc(x.sub||'')}</small></div></div>`).join(''):'<div class="chk"><i>✅</i><div>問題は見つかりませんでした</div></div>'}
+function renderChecks(){const el=$('dataChecks');if(!el)return;
+ const dis=(db.ui&&db.ui.checkDismiss&&typeof db.ui.checkDismiss==='object')?db.ui.checkDismiss:{};
+ const L=dataChecks().filter(x=>!(dis[x.id]&&dis[x.id]>today()));
+ const warn=L.filter(x=>x.lv==='warn').length,info=L.length-warn;
+ const nav=document.querySelector('nav button[data-tab="settings"]');if(nav)nav.dataset.n=String(warn);
+ const h=document.querySelector('#settings .card>h2');
+ if(h&&/データの点検/.test(h.textContent)){const ft=h.querySelector('.fold-title');const label='データの点検'+(L.length?`（警告${warn}件・案内${info}件）`:'');if(ft)ft.textContent=label;else h.textContent=label}
+ const stamp=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+ el.innerHTML=(L.length?L.map((x,i)=>`<div class="chk"><i>${x.lv==='warn'?'⚠️':'ℹ️'}</i><div style="flex:1;min-width:0">${esc(x.msg)}<small>${esc(x.sub||'')}</small><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${x.jump?`<button type="button" class="secondary" data-chk-jump="${i}" style="padding:3px 10px;font-size:12px">${x.jump.date?'該当日を開く':'開く'}</button>`:''}<button type="button" class="secondary" data-chk-hide="${i}" style="padding:3px 10px;font-size:12px">確認済み・1週間非表示</button></span></div></div>`).join(''):'<div class="chk"><i>✅</i><div>問題は見つかりませんでした</div></div>')
+  +`<div class="muted" style="font-size:11.5px;margin-top:6px">最終点検 ${stamp}（表示のたびに再点検します）</div>`;
+ el.querySelectorAll('[data-chk-jump]').forEach(b=>b.onclick=()=>{const x=L[Number(b.dataset.chkJump)];if(!x||!x.jump)return;
+  if(x.jump.date){selectedDate=x.jump.date;currentMonth=x.jump.date.slice(0,7);setTab('calendar');render();const tt=$('selectedTitle');if(tt)tt.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(x.jump.tab){setTab(x.jump.tab);render()}});
+ el.querySelectorAll('[data-chk-hide]').forEach(b=>b.onclick=()=>{const x=L[Number(b.dataset.chkHide)];if(!x)return;db.ui=db.ui||{};db.ui.checkDismiss=db.ui.checkDismiss&&typeof db.ui.checkDismiss==='object'?db.ui.checkDismiss:{};
+  const u=new Date(today()+'T12:00:00');u.setDate(u.getDate()+7);db.ui.checkDismiss[x.id]=u.toLocaleDateString('en-CA');persistQuiet();renderChecks()});
+}
 function ocrCalSel(){document.querySelectorAll('[data-ocr-c]').forEach(row=>{const diffEl=row.querySelector('[data-alloc-diff]');if(!diffEl)return;const ins=row.querySelectorAll(':scope > .row input[type=number]');const td=Number(ins[0].value)||0,te=Number(ins[1].value)||0;let ad=0,ae=0,any=false;row.querySelectorAll('[data-alloc-d]').forEach(inp=>{if(inp.value!=='')any=true;ad+=Number(inp.value)||0});row.querySelectorAll('[data-alloc-e]').forEach(inp=>{if(inp.value!=='')any=true;ae+=Number(inp.value)||0});diffEl.innerHTML=any?`振り分け合計：スワップ ${money(ad)}／為替 ${money(ae)}／決済 ${money(ad+ae)}<br>未振り分け（残り）：スワップ ${money(td-ad)}／為替 ${money(te-ae)}／決済 ${money((td+te)-(ad+ae))}`:'未入力の間は、上の単一ペア指定（または未指定）で記録されます。'});document.querySelectorAll('[id^="ocrCalSel"]').forEach(el=>{const k=Number(el.id.slice(9));let d=0,e=0;document.querySelectorAll(`[data-ocr-c][data-k="${k}"]`).forEach(r=>{if(!r.querySelector('input[type=checkbox]').checked)return;const ins=r.querySelectorAll('input[type=number]');d+=Number(ins[0].value)||0;e+=Number(ins[1].value)||0});const C=ocrState&&ocrState.cals&&ocrState.cals[k],sm=C&&C.sums;el.innerHTML=`選択中の合計：決済スワップ（利確時に反映） ${money(d)}／為替差損益 ${money(e)}／決済損益 ${money(d+e)}`+(sm?`<br><span class="muted">月間合計との差：未決済スワップ分 ${money(sm[0]-d)}／為替差損益 ${money(sm[1]-e)}（チェックを外した日・読み取れていない日の分）</span>`:'')})}
 function calTokShow(t){const m=String(t).trim().match(/^(-?)(\d+(?:\.\d+)?)(万円|万|円)?$/);if(!m)return t;return m[3]&&m[3]!=='円'?`${m[1]}${m[2]}万円`:`${m[1]}${Number(m[2].replace(/\./g,'')).toLocaleString()}円`}
 function calRawLine(x){if(!x.calImport||!x.calRaw)return '';const r=x.calRaw.split('|');if(r.length<3)return '';return `<small class="muted" style="display:block">ヒロセ表示：スワップ ${calTokShow(r[0])}／売買損益 ${calTokShow(r[1])}／決済 ${calTokShow(r[2])}${calIsApprox(x)?'（万表記のため、金額は推定を含みます）':''}</small>`}
@@ -2074,7 +2173,7 @@ $('saveMargin').onclick=()=>{
 $('analysisYear').innerHTML=Array.from({length:11},(_,i)=>new Date().getFullYear()-5+i).map(y=>`<option>${y}</option>`).join('');$('analysisYear').value=new Date().getFullYear();$('analysisMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('analysisMonth').value=String(new Date().getMonth()+1);
 $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnalysis;$('analysisPeriod').onchange=renderAnalysis;
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
-$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:89,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
+$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:90,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;if($('uiSepSettled'))$('uiSepSettled').onchange=()=>{db.ui.sepSettledBasis=$('uiSepSettled').checked;persistQuiet();render()};$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};if($('uiEurZones'))$('uiEurZones').onchange=()=>{db.ui.eurZones=$('uiEurZones').value.trim();persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{$('swText').value=t;swParse()}).catch(()=>alert('クリップボードを読み取れませんでした。テキスト欄に直接貼り付けてください。'));else alert('この環境ではクリップボードを直接読み取れません。テキスト欄に貼り付けてください。')};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 bindImportDropPaste();$('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
