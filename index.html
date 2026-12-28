@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=88">
-<link rel="icon" href="icon.svg?v=88" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=88">
+<link rel="manifest" href="manifest.webmanifest?v=89">
+<link rel="icon" href="icon.svg?v=89" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=89">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -420,7 +420,7 @@ header{text-shadow:none}
 nav{background:var(--card);box-shadow:none;border-bottom:1px solid var(--line)}
 nav button,nav button.secondary{color:var(--text);font-weight:700}
 nav button.active{box-shadow:none}
-/* v88: ドルリラ専用タブ（5タブでも狭幅ではみ出さない） */
+/* v89以前: ドルリラ専用タブ（5タブでも狭幅ではみ出さない） */
 nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-left:6px;padding-right:6px}
 nav button{padding-left:1px;padding-right:1px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #todayChange{color:rgba(255,255,255,.92);font-size:12px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
@@ -674,7 +674,7 @@ nav button{padding-left:1px;padding-right:1px;font-size:12.5px;white-space:nowra
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v88 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v89 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -1001,8 +1001,8 @@ function nameRowsTemplate(full){const T=glyphTemplates();if(!T||!T.name)return [
  const rows=[];for(const g of groups){if(g.c.length<6||g.c.length>8)continue;const hs=g.c.map(c=>c.y1-c.y0+1).sort((a,b)=>a-b),med=hs[hs.length>>1];if(med<H*.010||med>H*.022)continue;g.c.sort((a,b)=>a.x0-b.x0);let raw='';for(const c of g.c)raw+=matchGlyph(c,im.w,'name').d;const pair=snapPair(raw);if(!pair)continue;const yy=y0+g.cy;if(yy-H*.0225<H*.165||yy+H*.0225>y1)continue;rows.push({pair,raw,y:yy})}return rows}
 function ratesTextFromTemplate(full,rows){return rows.map(r=>{const x=readRateRow(full,r.pair,r.y);return x.bid&&x.ask?`${r.pair} ${x.bid.str} ${x.sp!=null?x.sp.toFixed(1):'0.0'} ${x.ask.str}`:r.pair}).join('\n')}
 function marginGroups(full){const H=full.height,y0=H*.15,y1=H*.885,im=cellData(full,.62,.95,y0,y1),w=im.w,cs=ccomponents(im.d,w,im.h).filter(c=>c.n>=6).map(c=>({...c,h:c.y1-c.y0+1,w:c.x1-c.x0+1})).sort((a,b)=>a.y0-b.y0),groups=[];for(const c of cs){const g=groups[groups.length-1];if(g&&c.y0<=g.ymax+2){g.c.push(c);g.ymax=Math.max(g.ymax,c.y1)}else groups.push({ymax:c.y1,c:[c]})}return {groups:groups.filter(g=>g.c.length>=2&&Math.max(...g.c.map(c=>c.h))>=H*.009).map(g=>({c:g.c.sort((a,b)=>a.x0-b.x0)})),w,H}}
-function marginLinesTemplate(full){const T=glyphTemplates();if(!T||!T.mg)return null;const {groups,w}=marginGroups(full),lines=[];for(const g of groups){const cc=g.c,mx=Math.max(...cc.map(c=>c.h)),kinds=cc.map(c=>c.h>=mx*.75?matchGlyph(c,w,'mg').d:null);let out='',started=false;
-  for(let i=0;i<cc.length;i++){const c=cc[i],k=kinds[i];if(k!==null){if(/\d/.test(k)){out+=k;started=true}else break;continue}if(!started){if(c.w>=c.h*1.3&&c.h<=mx*.3)out+='-';continue}if(!kinds.slice(i+1).some(x=>x!==null&&/\d/.test(x)))continue;if(c.w>=c.h*1.3)continue;out+=c.h>c.w*1.3?',':'.'}
+function marginLinesTemplate(full){const T=glyphTemplates();if(!T||!T.mg)return null;const {groups,w}=marginGroups(full),lines=[];for(const g of groups){const cc=g.c,mx=Math.max(...cc.map(c=>c.h)),kinds=cc.map(c=>c.h>=mx*.75&&c.w<=c.h*1.05?matchGlyph(c,w,'mg').d:null);let out='',started=false;
+  for(let i=0;i<cc.length;i++){const c=cc[i],k=kinds[i];if(c.h>=mx*.75&&c.w>c.h*1.05)continue;/* v89: 有効比率の警告アイコン等、数字より横長の図形は数字として読まない */if(k!==null){if(/\d/.test(k)){out+=k;started=true}else break;continue}if(!started){if(c.w>=c.h*1.3&&c.h<=mx*.3)out+='-';continue}if(!kinds.slice(i+1).some(x=>x!==null&&/\d/.test(x)))continue;if(c.w>=c.h*1.3)continue;out+=c.h>c.w*1.3?',':'.'}
   if(/\d/.test(out))lines.push(out);else if(cc.filter(c=>c.w>=c.h*1.3&&c.h<=mx*.3).length>=2)lines.push('NA')}return lines}
 async function ocrLinesOf(w,cv){let r=await w.recognize(cv),d=r.data,ls=d.lines;if(!ls&&d.blocks)ls=d.blocks.flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));if(!ls||!ls.length){r=await w.recognize(cv,{},{blocks:true});d=r.data;ls=(d.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]))}return ls.map(l=>({text:l.text,y:(l.bbox.y0+l.bbox.y1)/2}))}
 function subCanvas(c,x0,y0,x1,y1,scale){const sx=Math.round(c.width*x0),sy=Math.max(0,Math.round(y0)),sw=Math.round(c.width*(x1-x0)),sh=Math.round(y1-y0),o=document.createElement('canvas');o.width=Math.round(sw*scale);o.height=Math.round(sh*scale);o.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,o.width,o.height);return o}
@@ -1069,6 +1069,7 @@ async function ocrFiles(files,mode){if(mode!=='auto')return ocrFilesTess(files,m
  try{for(let i=0;i<files.length;i++){st.textContent=`画像${i+1}/${files.length}：読み取り中…`;await new Promise(r=>setTimeout(r,30));let kind=null,txt='',mDiag='',reason='';calDiag='';try{const img=await loadImgFile(files[i]);const mg=tryMarginTemplate(prepCanvas(img));if(mg)mDiag=`証拠金として読めた数値行は${mg.total}行（整合スコア${mg.score}）`;
   if(mg&&mg.warnings.length===0&&mg.score>=12){kind='証拠金';txt=mg.lines.join('\n')}
   else{const cr=await calReadImage(img);if(cr){kind='取引カレンダー';txt=calText(cr);(cr.warn||[]).forEach(w=>ocrFails.push(`画像${i+1}：${w}`))}
+   else if(mg&&mg.score>=12&&mg.warnings.length<=2){kind='証拠金';txt=mg.lines.join('\n')}/* v89: 整合スコアが高い証拠金はレート判定より優先（警告付きでも取りこぼさない） */
    else{const fr=prepCanvas(img,null,'min'),rows=nameRowsTemplate(fr);if(rows.length){kind='レート';txt=ratesTextFromTemplate(fr,rows)}
     else if(mg&&mg.warnings.length<=2){kind='証拠金';txt=mg.lines.join('\n')}}}}catch(e){reason=`読み取りエラー（${(e&&e.message)||e}）`}
   if(!kind&&!reason)reason=`種類を判別できませんでした${mDiag?'（'+mDiag+'）':''}。証拠金詳細の場合は画面全体（預託証拠金〜レバレッジ）が写るように撮り直すか、設定タブ「証拠金管理（口座表示＋手入力）」から手入力してください。下の貼り付けでも取り込めます`;
@@ -1954,7 +1955,7 @@ function renderWeeklyReview(){const el=$('weeklyReview');if(!el)return;const col
  el.innerHTML=row('今週',weeklyStats(0))+row('先週',weeklyStats(-1))+'<div class="muted" style="font-size:11px;margin-top:4px">確定損益は決済益（当日・未確定分は除く）と日別入力の合計です。レバレッジは証拠金履歴の記録がある場合のみ表示します。</div>'}
 function settleEffPct(x){if(settlementPair(x)!=='USD/TRY')return null;const sw=settlementSwapContribution(x);return sw>0?settlementNet(x)/sw*100:null}
 
-// ---- v88: ドルリラ専用タブ／今日の変化（B1）／ユーロリラ距離（B2）
+// ---- v89以前: ドルリラ専用タブ／今日の変化（B1）／ユーロリラ距離（B2）
 function eurZones(){const t=String((db.ui&&db.ui.eurZones)||'');const out=[];for(const part of t.split(/[,、\n]/)){const m=part.match(/(\d+(?:\.\d+)?)\s*[-~〜]\s*(\d+(?:\.\d+)?)/);if(m){const a=Number(m[1]),b=Number(m[2]);if(a>0&&b>0)out.push([Math.min(a,b),Math.max(a,b)])}}return out}
 function eurDistanceHtml(d){const f=v=>(v>=0?'+':'')+v.toFixed(4);let h=`<div class="muted" style="font-size:12px">建値 ${d.avg.toFixed(4)} まで ${f(d.avg-d.ex)}（現在 ${d.ex.toFixed(4)}・${d.ex<d.avg?'建値より下':'建値以上'}）`;const zs=eurZones();if(zs.length)h+='／追加ゾーン '+zs.map(([a,b])=>d.ex>=a&&d.ex<=b?`${a.toFixed(2)}〜${b.toFixed(2)} <b>ゾーン内</b>`:d.ex<a?`${a.toFixed(2)}〜${b.toFixed(2)} まで ${f(a-d.ex)}`:`${a.toFixed(2)}〜${b.toFixed(2)} を ${f(d.ex-b)} 超過`).join('、');else h+='／追加ゾーンは設定タブで登録できます';return h+'</div>'}
 function importMetrics(){const mm=today().slice(0,7);const qty={};for(const p of db.pairs){let q=0;for(const b of db.brokers)for(const sd of ['売り','買い'])q+=holding(b,p,sd,today());if(q)qty[p]=q}const eq=db.margin&&db.margin.equity!=null&&db.margin.equity!==''?Number(db.margin.equity):null;return{gain:sumParts([mm]).gain,equity:Number.isFinite(eq)?eq:null,qty}}
@@ -2073,7 +2074,7 @@ $('saveMargin').onclick=()=>{
 $('analysisYear').innerHTML=Array.from({length:11},(_,i)=>new Date().getFullYear()-5+i).map(y=>`<option>${y}</option>`).join('');$('analysisYear').value=new Date().getFullYear();$('analysisMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('analysisMonth').value=String(new Date().getMonth()+1);
 $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnalysis;$('analysisPeriod').onchange=renderAnalysis;
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
-$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:88,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
+$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:89,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;if($('uiSepSettled'))$('uiSepSettled').onchange=()=>{db.ui.sepSettledBasis=$('uiSepSettled').checked;persistQuiet();render()};$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};if($('uiEurZones'))$('uiEurZones').onchange=()=>{db.ui.eurZones=$('uiEurZones').value.trim();persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{$('swText').value=t;swParse()}).catch(()=>alert('クリップボードを読み取れませんでした。テキスト欄に直接貼り付けてください。'));else alert('この環境ではクリップボードを直接読み取れません。テキスト欄に貼り付けてください。')};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 bindImportDropPaste();$('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
