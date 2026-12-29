@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=95">
-<link rel="icon" href="icon.svg?v=95" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=95">
+<link rel="manifest" href="manifest.webmanifest?v=96">
+<link rel="icon" href="icon.svg?v=96" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=96">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -453,13 +453,49 @@ html[data-theme="dark"] .posgrid .k{background:#22303d}
 .posgrid b{display:block;font-size:clamp(12.5px,4vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .posgrid .sub2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pos-line{font-size:12px;margin-top:5px;line-height:1.6;overflow-wrap:anywhere}
+
+/* v96: ホーム上部・ヘッダーの文字切れ対策（表示のみ・計算/保存形式は不変）
+   原因: hero-top が flex で、左側（確定合算ラベル等）の内容幅に押されて
+   右側の月末見込み欄が縮み、金額が overflow:hidden + nowrap で切れていた。
+   対策: 右欄は内容幅（auto）で確保して左側だけを縮める。金額は切らず、
+   どうしても収まらない場合は折り返して全桁読めるようにする。 */
+header{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+.brand{justify-content:flex-start;gap:8px;flex-wrap:nowrap;white-space:nowrap;overflow:visible}
+.brand .brand-mark{color:var(--gold);font-size:15px;line-height:1;flex:0 0 auto}
+.brand .brand-name{color:#fff;font-weight:850;letter-spacing:.07em;flex:0 1 auto;min-width:0}
+.brand .brand-name span{color:var(--gold)}
+.brand .pill{margin-left:auto;flex:0 0 auto}
+.hero-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.hero-top>div:first-child{min-width:0}
+.hero-label{font-size:clamp(11px,3.1vw,12px);overflow-wrap:anywhere;line-height:1.45}
+.hero-total{font-size:clamp(24px,7.6vw,34px);white-space:normal;overflow-wrap:anywhere}
+.hero-today{overflow-wrap:anywhere}
+.hero-fc{min-width:0;text-align:right}
+.hero-fc small{white-space:normal;overflow-wrap:anywhere}
+.hero-fc strong{display:block;font-size:clamp(13px,4.2vw,18px);line-height:1.3;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.helpbtn{white-space:normal;text-align:left}
+/* 他画面の金額カードも、桁が切れるより折り返して全桁読める方を優先する */
+.hero3 strong,.tri b,.acct b,.fc3 strong,.stats .stat strong,.septrend-sum b,.posgrid b,.posgrid .sub2,.posgrid small{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;line-height:1.3}
+.hero3 strong{font-size:clamp(12.5px,4vw,17px)}
+.acct b{font-size:clamp(11px,3.5vw,13.5px)}
+.kv .kv-v{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.sep-head .sep-main-inline{font-size:clamp(15px,4.6vw,19px);white-space:normal;overflow-wrap:anywhere;text-align:right}
+.rgrid>span,.rgrid2>span,.mtab>*,.cchk>span{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+.rgrid>span:nth-child(2),.rgrid>span:nth-child(3){white-space:normal}
+.foldbar .foldbar-sum{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+@media(max-width:360px){
+ .brand{font-size:13px;gap:6px}
+ .brand .pill{padding:3px 6px;font-size:10.5px}
+ .hero-top{gap:8px}
+ .hero-fc small{font-size:10.5px}
+}
 </style>
 </head>
 <body>
 <header>
- <div class="brand">◈ <span>SWAP</span> CALENDAR <span class="pill">PERSONAL</span></div>
+ <div class="brand"><span class="brand-mark" aria-hidden="true">◈</span><span class="brand-name"><span>SWAP</span> CALENDAR</span><span class="pill">PERSONAL</span></div>
  <div id="acctSwitch" style="display:flex;gap:6px;margin-top:8px" role="group" aria-label="口座切替"></div>
- <div class="hero-top"><div><div class="hero-label" id="heroLabel">今月</div><div class="hero-total" id="heroMonth">¥0</div><div class="hero-today" id="heroToday" style="display:none"></div><button class="helpbtn" id="helpBtn" type="button">数字の見かた ⓘ</button> <button class="helpbtn" id="importBtn" type="button">画像を取り込む ⬆</button></div><div class="hero-fc"><small>月末見込み<span class="fc-sub">付与スワップ・未確定</span></small><strong id="heroForecast">¥0</strong></div></div>
+ <div class="hero-top"><div><div class="hero-label" id="heroLabel">今月</div><div class="hero-total" id="heroMonth">¥0</div><div class="hero-today" id="heroToday" style="display:none"></div><button class="helpbtn" id="helpBtn" type="button">数字の見かた ⓘ</button> <button class="helpbtn" id="importBtn" type="button">画像を取り込む ⬆</button></div><div class="hero-fc"><small>月末見込み<span class="fc-sub">付与・未確定</span></small><strong id="heroForecast">¥0</strong></div></div>
  <div class="foldbar" id="foldGoalBar"><span class="foldbar-label">付与目標</span><span class="foldbar-sum" id="foldGoalSum"></span><button type="button" class="fold-btn" data-foldbar="hero:goal" aria-label="付与スワップ目標を開閉">▼</button></div><div class="goal" id="heroGoal"></div>
  <div class="hero3"><div class="k k-swap"><small id="heroSwapLabel">付与スワップ<span class="fc-sub">未確定</span></small><strong id="heroSwap">¥0</strong></div><div class="k k-gain"><small id="heroGainLabel">当日決済・未確定<span class="fc-sub">明日確定</span></small><strong id="heroGain">¥0</strong></div><div class="k"><small>保有建玉</small><strong id="heroPositions">0件</strong></div></div>
  <div class="foldbar" id="foldSepBar"><span class="foldbar-label">ドルリラ</span><span class="foldbar-sum" id="foldSepSum"></span><button type="button" class="fold-btn" data-foldbar="hero:sep" aria-label="ドルリラを開閉">▼</button></div><div class="herosep" id="heroSep"></div>  <div class="herosep heropend" id="heroPending"></div>  <div class="hero-year" id="heroYearLine"></div><div id="todayChange" style="display:none"></div>
@@ -704,7 +740,7 @@ html[data-theme="dark"] .posgrid .k{background:#22303d}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v95 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v96 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -2219,7 +2255,7 @@ $('saveMargin').onclick=()=>{
 $('analysisYear').innerHTML=Array.from({length:11},(_,i)=>new Date().getFullYear()-5+i).map(y=>`<option>${y}</option>`).join('');$('analysisYear').value=new Date().getFullYear();$('analysisMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('analysisMonth').value=String(new Date().getMonth()+1);
 $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnalysis;$('analysisPeriod').onchange=renderAnalysis;
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
-$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:95,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
+$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:96,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;if($('uiSepSettled'))$('uiSepSettled').onchange=()=>{db.ui.sepSettledBasis=$('uiSepSettled').checked;persistQuiet();render()};$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};if($('uiEurZones'))$('uiEurZones').onchange=()=>{db.ui.eurZones=$('uiEurZones').value.trim();persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{const fb=()=>{const ta=$('swText');ta.focus();ta.scrollIntoView({block:'center'});$('swPreview').innerHTML='<p class="muted">クリップボードを直接読み取れませんでした。上の欄を長押しして「ペースト」を選ぶと自動で解析します。</p>'};if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(t&&t.trim()){$('swText').value=t;swParse()}else fb()}).catch(fb);else fb()};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 bindImportDropPaste();$('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
