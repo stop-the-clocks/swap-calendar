@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=97">
-<link rel="icon" href="icon.svg?v=97" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=97">
+<link rel="manifest" href="manifest.webmanifest?v=98">
+<link rel="icon" href="icon.svg?v=98" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=98">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -547,6 +547,11 @@ table td,table th{line-height:1.45}
  .acct small,.hero3 small,.tri small{font-size:10.5px}
  .goal{font-size:11.5px}
 }
+
+/* v98: 行の左ラベルが縦1文字に潰れないよう最低幅を確保 */
+.item.row>span:first-child,.item>.row>span:first-child{flex:1 1 auto;min-width:min(52%,9em)}
+.item.row>span:last-child,.item>.row>span:last-child{flex:0 1 auto;text-align:right}
+.item.row>strong,.item>.row>strong,.item.row>button,.item>.row>button{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -798,7 +803,7 @@ table td,table th{line-height:1.45}
  </div>
  <div class="notice">このアプリは個人管理用の試作版です。FX会社の口座とは自動接続しません。単価・付与日数・実際の損益は取引報告書等で確認して入力してください。</div>
 </section>
-<footer>SWAP CALENDAR v97 · ローカル保存型</footer>
+<footer>SWAP CALENDAR v98 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -1671,13 +1676,13 @@ function sepCum(d){const ci=sepClosedInfo(),end=ci&&d>ci.date?ci.date:d;let t=0;
 function sepCumEff(d){if(sepEff()==null)return null;const ci=sepClosedInfo(),end=ci&&d>ci.date?ci.date:d;let t=0;for(const x of monthDays(d.slice(0,7))){if(x>end)break;const c=sepDayCalc(x);if(c.effAmt!=null)t+=c.effAmt}return t}
 function sepSpan(d){if(!sepPairs().length||sepSettledBasis())return '';const ci=sepClosedInfo();if(ci&&d>ci.date)return '';const c=sepDayCalc(d),v=c.v;if(!Math.round(v))return '';const ev=c.effAmt;const t=ev==null?`${sepShort()}${cellAmt(v)}`:`${sepShort()}実${cellAmt(ev)}`;return `<span class="amt sepc${t.length>=9?' long':''}">${t}</span>`}
 function sepDetailLine(d){if(!sepPairs().length)return '';const st=sepSettleOn(d);let settleHtml='';
- if(st)settleHtml=`<div class="item row sep-section"><span>${esc(sepName())}決済・確定 <small class="muted">${st.start?st.start+'〜':''}${st.date} サイクル累積</small></span><span style="text-align:right"><strong class="sep-color">サイクル差引 ${money(st.net)}</strong><br><small class="muted">当日決済分 ${money(st.dayNet)}／決済スワップ累計（総額） ${money(st.sw)}／為替損益 ${money(st.fx)}${st.pct!=null?`／実質率（実績） ${Math.round(st.pct)}%`:''}</small></span></div>`;
+ if(st)settleHtml=`<div class="item sep-section"><div class="row"><span>${esc(sepName())}決済・確定 <small class="muted">${st.start?st.start+'〜':''}${st.date} サイクル累積</small></span><strong class="sep-color">サイクル差引 ${money(st.net)}</strong></div><small class="muted" style="display:block;margin-top:2px">当日決済分 ${money(st.dayNet)}／決済スワップ累計（総額） ${money(st.sw)}／為替損益 ${money(st.fx)}${st.pct!=null?`／実質率（実績） ${Math.round(st.pct)}%`:''}</small></div>`;
  const ci=sepClosedInfo();if(ci&&d>ci.date)return settleHtml;
  if(sepSettledBasis())return settleHtml;
  const c=sepDayCalc(d),v=c.v;if(!Math.round(v))return settleHtml;const e=sepEff(),cum=sepCum(d);
- if(e==null)return settleHtml+`<div class="item row sep-section"><span>${esc(sepName())}総額 <small class="muted">実質率未設定</small></span><span style="text-align:right"><strong class="sep-color">${money(v)}</strong><br><small class="muted">月内累積（総額） ${money(cum)}</small></span></div>`;
+ if(e==null)return settleHtml+`<div class="item sep-section"><div class="row"><span>${esc(sepName())}総額 <small class="muted">実質率未設定</small></span><strong class="sep-color">${money(v)}</strong></div><small class="muted" style="display:block;margin-top:2px">月内累積（総額） ${money(cum)}</small></div>`;
  const how=c.big?`3倍デー相当・通常分 ${money(c.base)} × 実質率${Math.round(e)}%＋超過分 ${money(c.excess)} × ${Math.round(e*SEP_EXCESS_FACTOR*10)/10}%（実質率の半分）`:`総額 ${money(v)} × 実質率${Math.round(e)}%`;
- return settleHtml+`<div class="item row sep-section"><span>${esc(sepName())}${sepSettledBasis()?'付与分・参考（決済ベースのため合算外）':st?'付与分・実質見込み':'実質見込み'} <small class="muted">${how}</small></span><span style="text-align:right"><strong class="sep-color">${money(c.effAmt)}</strong><br><small class="muted">月内累積（実質） ${money(sepCumEff(d))}／総額累積 ${money(cum)}</small></span></div>`}
+ return settleHtml+`<div class="item sep-section"><div class="row"><span>${esc(sepName())}${sepSettledBasis()?'付与分・参考（決済ベースのため合算外）':st?'付与分・実質見込み':'実質見込み'}</span><strong class="sep-color">${money(c.effAmt)}</strong></div><small class="muted" style="display:block;margin-top:2px">${how}／月内累積（実質） ${money(sepCumEff(d))}／総額累積 ${money(cum)}</small></div>`}
 function calPairOptions(sel){return `<option value="">指定なし（取引カレンダー）</option>`+db.pairs.map(p=>`<option value="${esc(p)}"${p===sel?' selected':''}>${esc(p)}</option>`).join('')}
 function pairOptionsFor(cur){const L=['取引カレンダー',...db.pairs];if(cur&&!L.includes(cur))L.push(cur);return L.map(p=>`<option value="${esc(p)}"${p===cur?' selected':''}>${p==='取引カレンダー'?'指定なし（取引カレンダー）':esc(p)}</option>`).join('')}
 function sepConfirmed(ms,b){let fx=0,sw=0;const t=today();for(const x of db.settlements){if(!inAcct(x,b)||!isSep(settlementPair(x))||x.date>t||isProvisionalSettlement(x)||!ms.includes(x.date.slice(0,7)))continue;fx+=settlementFx(x);sw+=settlementSwapContribution(x)}return {fx,sw}}
@@ -2313,7 +2318,7 @@ $('saveMargin').onclick=()=>{
 $('analysisYear').innerHTML=Array.from({length:11},(_,i)=>new Date().getFullYear()-5+i).map(y=>`<option>${y}</option>`).join('');$('analysisYear').value=new Date().getFullYear();$('analysisMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('analysisMonth').value=String(new Date().getMonth()+1);
 $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnalysis;$('analysisPeriod').onchange=renderAnalysis;
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
-$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:97,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
+$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:98,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;if($('uiSepSettled'))$('uiSepSettled').onchange=()=>{db.ui.sepSettledBasis=$('uiSepSettled').checked;persistQuiet();render()};$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};if($('uiEurZones'))$('uiEurZones').onchange=()=>{db.ui.eurZones=$('uiEurZones').value.trim();persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{const fb=()=>{const ta=$('swText');ta.focus();ta.scrollIntoView({block:'center'});$('swPreview').innerHTML='<p class="muted">クリップボードを直接読み取れませんでした。上の欄を長押しして「ペースト」を選ぶと自動で解析します。</p>'};if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(t&&t.trim()){$('swText').value=t;swParse()}else fb()}).catch(fb);else fb()};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 bindImportDropPaste();$('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
