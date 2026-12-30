@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=113">
-<link rel="icon" href="icon.svg?v=113" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=113">
+<link rel="manifest" href="manifest.webmanifest?v=114">
+<link rel="icon" href="icon.svg?v=114" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=114">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -791,6 +791,45 @@ label{margin:5px 0 2px}
 nav{padding-top:6px;padding-bottom:6px}
 nav button{padding-top:7px;padding-bottom:7px}
 @media(max-width:360px){.card{padding:9px}.hero-all .ha-sub{font-size:10.5px}}
+
+/* v114: 現在の建玉をホーム上部に＋表示文字の階層を統一（表示のみ・計算/保存形式は不変） */
+body{font-size:14px;line-height:1.5}
+input,select,textarea{font-size:16px}
+button{font-size:13.5px}
+h2{font-size:14.5px;line-height:1.4}
+h3{font-size:13px;line-height:1.4}
+.muted{font-size:11.5px;line-height:1.5}
+.hero-label{font-size:11.5px}
+.hero-total{font-size:clamp(26px,7.4vw,31px);line-height:1.18}
+.hero-fc small{font-size:10.5px}
+.hero-fc strong{font-size:15px}
+.hero3 small{font-size:10.5px;line-height:1.35}
+.hero3 strong{font-size:14.5px;line-height:1.3}
+.foldbar-label{font-size:12.5px}
+.foldbar-sum{font-size:11.5px}
+.posgrid small{font-size:10.5px}
+.posgrid b{font-size:14px}
+.item{font-size:13.5px}
+.hero-pos{margin-top:6px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);border-radius:11px;padding:6px 8px 4px}
+.hero-pos:empty{display:none}
+header.compact .hero-pos,header.mini .hero-pos{display:none}
+.hp-head,.hp-row,.hp-total{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:4px;align-items:baseline}
+.hp-head{font-size:10px;color:#a9bccb;line-height:1.3;padding-bottom:2px}
+.hp-head span:not(:first-child),.hp-row .hp-amt,.hp-total .hp-amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hp-head .hp-title{font-size:12px;font-weight:750;color:#fff;letter-spacing:.02em}
+.hp-row{padding:3px 0;border-top:1px solid rgba(255,255,255,.08);line-height:1.35}
+.hp-pair{font-size:13px;font-weight:750;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-pair .hp-side{font-size:10.5px;font-weight:750;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.hp-side.sell{background:#2f6fba;color:#fff}
+.hp-side.buy{background:#c44747;color:#fff}
+.hp-sub{grid-column:1/-1;font-size:10.5px;color:#a9bccb;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.hp-amt{font-size:clamp(10.5px,3.2vw,12.5px);font-weight:650;color:#e8eff5}
+.hp-amt.hp-all{font-size:clamp(11px,3.4vw,13.5px);font-weight:800;color:#fff}
+.hp-total{border-top:1px solid rgba(255,255,255,.16);padding:4px 0 2px;line-height:1.35}
+.hp-total .hp-pair{font-size:12px}
+.hp-pos{color:#4fd6a5!important}
+.hp-neg{color:#ff9d9d!important}
+@media(max-width:360px){.hp-head,.hp-row,.hp-total{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:3px}.hp-pair{font-size:12px}.hp-sub{font-size:10px}}
 </style>
 </head>
 <body>
@@ -801,6 +840,7 @@ nav button{padding-top:7px;padding-bottom:7px}
  <div id="heroLanding" class="landing"></div>
  <div class="foldbar" id="foldGoalBar"><span class="foldbar-label">付与目標</span><span class="foldbar-sum" id="foldGoalSum"></span><button type="button" class="fold-btn" data-foldbar="hero:goal" aria-label="付与スワップ目標を開閉">▼</button></div><div class="goal" id="heroGoal"></div>
  <div class="hero3"><div class="k k-swap"><small id="heroSwapLabel">付与スワップ</small><strong id="heroSwap">¥0</strong></div><div class="k k-gain"><small id="heroGainLabel">当日決済</small><strong id="heroGain">¥0</strong></div><div class="k"><small>保有建玉</small><strong id="heroPositions">0件</strong></div></div>
+ <div class="hero-pos" id="heroPos" aria-label="現在の建玉"></div>
  <div class="foldbar" id="foldSepBar"><span class="foldbar-label">ドルリラ</span><span class="foldbar-sum" id="foldSepSum"></span><button type="button" class="fold-btn" data-foldbar="hero:sep" aria-label="ドルリラを開閉">▼</button></div><div class="herosep" id="heroSep"></div>  <div class="herosep heropend" id="heroPending"></div>  <div class="hero-year" id="heroYearLine"></div><div id="todayChange" style="display:none"></div>
  <div class="foldbar" id="foldAcctBar"><span class="foldbar-label">証拠金</span><span class="foldbar-sum" id="foldAcctSum"></span><button type="button" class="fold-btn" data-foldbar="hero:acct" aria-label="証拠金まわりを開閉">▼</button></div><div class="acct" id="heroAcct"></div>
 </header>
@@ -1047,7 +1087,7 @@ nav button{padding-top:7px;padding-bottom:7px}
  </div>
  <div class="notice">個人管理用・口座とは未接続。報告書で確認を</div>
 </section>
-<footer id="appFooter">SWAP CALENDAR v113 · ローカル保存型</footer>
+<footer id="appFooter">SWAP CALENDAR v114 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -2639,6 +2679,28 @@ function posDetailHtml(d){
  if(d.sep&&isUsdTry(d.p)&&d.acc!=null)h+=d.eff!=null?`<div class="pos-line muted">実質見込み（受取スワップ×実質率${d.eff}%・3倍デー超過分割引込み、為替損益は含みません）：${money(sepEffOfAcc(d.p,d.acc,d.b))}</div>`:`<div class="pos-line muted">実質率が未設定のため、実質見込みは表示できません</div>`;
  return h
 }
+
+// v114: 現在の建玉をホーム上部に常時表示（既存の pairBalance / posPnlDetail を流用・計算は不変）
+function renderHeroPositions(){
+ const el=$('heroPos');if(!el)return;
+ const rows=pairBalance();
+ if(!rows.length){el.innerHTML='';return}
+ const cls=v=>v==null||Math.round(v)===0?'':v<0?' hp-neg':' hp-pos';
+ const amt=(v,all)=>`<span class="hp-amt${all?' hp-all':''}${cls(v)}">${v==null?'—':money(v)}</span>`;
+ const multi=isAllAcct()||viewBrokers().length>1;
+ let fxTot=0,accTot=0,netTot=0,fxOk=true,netOk=true;
+ const body=rows.map(r=>{
+  if(r.fx==null)fxOk=false;else fxTot+=r.fx;
+  accTot+=r.acc;
+  if(r.net==null)netOk=false;else netTot+=r.net;
+  const d=r.sides.length===1?posPnlDetail(r.b,r.p,r.sides[0],[r]):null;
+  const rate=d&&d.avg!=null&&d.ex!=null?`建値 ${d.avg.toFixed(4)} → 現在 ${d.ex.toFixed(4)}`:'建値・現在レート未登録';
+  const broker=multi?esc(acctShort(r.b))+' ':'';
+  const side=r.sides.map(sd=>`<span class="hp-side ${sd==='売り'?'sell':'buy'}">${sd==='売り'?'売':'買'}</span>`).join('');
+  return `<div class="hp-row"><span class="hp-pair">${broker}${esc(r.p)}${side}</span>${amt(r.fx)}${amt(r.acc)}${amt(r.net,true)}<span class="hp-sub">${r.qty.toLocaleString()}通貨 ・ ${rate}</span></div>`;
+ }).join('');
+ el.innerHTML=`<div class="hp-head"><span class="hp-title">現在の建玉</span><span>為替</span><span>スワップ</span><span>合計</span></div>${body}<div class="hp-total"><span class="hp-pair">合計</span>${amt(fxOk?fxTot:null)}${amt(accTot)}${amt(netOk?netTot:null,true)}</div>`;
+}
 function renderPositions(){
  let html='',htmlSep='',totU=0,anyU=false;const PB=pairBalance(),details=[];
  const editor=(b,p,s,q,base,avg,sw,eff,manual)=>{
@@ -3026,6 +3088,7 @@ function render(){
   const sepM=sepActualMonths([mm]),sepF=sepForecastMonth(mm),ct=calTodayInfo([mm]);sg('heroMonth',Tm.gain,'hero-total');sg('heroSwap',swapGrantView([mm],Tm).v,'');if(swapEstTxt([mm]))$('heroSwap').textContent='約'+$('heroSwap').textContent;{const _all=calTodayAllNet([mm]);sg('heroGain',calTodayConfirmOn()?_all.net:ct.net,'');renderLanding(mm,Tm,ct)}$('heroGainLabel').innerHTML=calTodayConfirmOn()?'当日決済':'当日決済<span class="fc-sub">明日確定</span>';$('heroSep').innerHTML=sepLine(sepM,sepF,[mm],true);$('heroLabel').innerHTML=esc(acctShort(curBroker()))+'・'+Number(mm.slice(5))+'月の確定合算';renderAcctSwitch();$('heroSwapLabel').innerHTML='付与スワップ';$('heroForecast').textContent='約'+money(swapGrantView([mm],Tm).v+forecastRange(mm+'-01',mm+'-'+String(daysIn(mm)).padStart(2,'0'))-(sepSettledBasis()?0:sepF));
   {const mRows=acctGainRows([mm]),mTot=acctGainTotal(mRows),aRows=acctGainRows(allMonths()),aTot=acctGainTotal(aRows);$('heroYearLine').innerHTML=`<div class="hero-all"><div class="ha-row"><span class="ha-label">全口座・${Number(mm.slice(5))}月</span><span class="ha-sub">${acctBreakTxt(mRows)}</span><span class="ha-total${mTot<0?' neg':''}">${money(mTot)}</span></div><div class="ha-row"><span class="ha-label">全口座・通算</span><span class="ha-sub">${acctBreakTxt(aRows)}</span><span class="ha-total${aTot<0?' neg':''}">${money(aTot)}</span></div></div>`}} // v113: 合算は2行だけ。内訳は同じ行に小さく、重複する年間行は出さない
 
+ renderHeroPositions();
  $('heroPositions').textContent=viewBrokers().reduce((v,b)=>v+db.pairs.reduce((w,p)=>w+['売り','買い'].filter(s=>holding(b,p,s,today())>0).length,0),0)+'件';
  applyUi();renderAcct();renderRisk();renderSwapBanner();renderGoal();renderPending();renderChecks();bindAcctEdit();renderBackupBanner();renderTodayChange();renderHomeNotice();$('settlePreview').textContent=money(Number($('fxPnl').value||0)+Number($('settleSwap').value||0));updateFoldSummaries();
 }
@@ -3055,7 +3118,7 @@ $('saveMargin').onclick=()=>{
 $('analysisYear').innerHTML=Array.from({length:11},(_,i)=>new Date().getFullYear()-5+i).map(y=>`<option>${y}</option>`).join('');$('analysisYear').value=new Date().getFullYear();$('analysisMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('analysisMonth').value=String(new Date().getMonth()+1);
 $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnalysis;$('analysisPeriod').onchange=renderAnalysis;
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
-$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:113,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
+$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:114,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;if($('uiSepSettled'))$('uiSepSettled').onchange=()=>{db.ui.sepSettledBasis=$('uiSepSettled').checked;persistQuiet();render()};if($('uiCalTodayConfirm'))$('uiCalTodayConfirm').onchange=()=>{db.ui.calTodayConfirm=$('uiCalTodayConfirm').checked;persistQuiet();render();toast(db.ui.calTodayConfirm?'当日決済を今確定として扱います':'当日決済は明日確定に戻しました')};$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};if($('uiEurZones'))$('uiEurZones').onchange=()=>{db.ui.eurZones=$('uiEurZones').value.trim();persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{const fb=()=>{const ta=$('swText');ta.focus();ta.scrollIntoView({block:'center'});$('swPreview').innerHTML='<p class="muted">クリップボードを直接読み取れませんでした。上の欄を長押しして「ペースト」を選ぶと自動で解析します。</p>'};if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(t&&t.trim()){$('swText').value=t;swParse()}else fb()}).catch(fb);else fb()};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 bindImportDropPaste();$('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
@@ -3075,7 +3138,7 @@ let lastSwapDay=swapToday();setInterval(()=>{const n=swapToday();if(n!==lastSwap
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyUi())}catch{}
 render();
 renderUiSettings();
-try{const _v='113',_prev=localStorage.getItem('swap-calendar-lastversion');if(_prev!==_v){if(_prev||(db.settlements&&db.settlements.length)||(db.trades&&db.trades.length)){toast('v113に更新されました');const _f=$('appFooter');if(_f)_f.textContent='SWAP CALENDAR v113 · ローカル保存型（v113に更新されました）'}localStorage.setItem('swap-calendar-lastversion',_v)}}catch{} // v104: 更新反映表示（初回だけ）
+try{const _v='114',_prev=localStorage.getItem('swap-calendar-lastversion');if(_prev!==_v){if(_prev||(db.settlements&&db.settlements.length)||(db.trades&&db.trades.length)){toast('v114に更新されました');const _f=$('appFooter');if(_f)_f.textContent='SWAP CALENDAR v114 · ローカル保存型（v114に更新されました）'}localStorage.setItem('swap-calendar-lastversion',_v)}}catch{} // v104: 更新反映表示（初回だけ）
 maybeAutoFetch();
 setInterval(()=>{if(document.visibilityState==='visible')maybeAutoFetch()},60*1000);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{})}
