@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SWAP CALENDAR">
-<link rel="manifest" href="manifest.webmanifest?v=124">
-<link rel="icon" href="icon.svg?v=124" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=124">
+<link rel="manifest" href="manifest.webmanifest?v=125">
+<link rel="icon" href="icon.svg?v=125" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=125">
 <title>SWAP CALENDAR</title>
 <style>
 :root{--navy:#142a3c;--gold:#d9ad57;--bg:#f3f5f7;--card:#fff;--text:#17212b;--muted:#687785;--green:#16845b;--red:#c44747;--line:#e1e6eb}
@@ -999,6 +999,17 @@ html:is([data-theme="navy"],[data-theme="forest"],[data-theme="sakura"]){--muted
 html:is([data-theme="dark"],[data-theme="sumi"],[data-theme="kon"],[data-theme="midori"]){--muted:#a9bccb}
 /* 金額の太さ・桁そろえを統一 */
 b,strong,.amt{font-variant-numeric:tabular-nums}
+/* v125: 実機前点検で見つけた「見えにくい文字」の修正（表示のみ・計算/保存形式は不変）。
+   v123で汎用アクセントを無彩色にした際、濃いヘッダー上のブランド文字と
+   期間切替の選択ボタンが一緒に沈んでいた。暗系テーマ(sumi/kon/midori)では
+   建玉カードの背景が明色固定のまま明るい文字が乗っていた。 */
+.brand .brand-mark,.brand .brand-name span{color:#c7d6e2}
+.posgrid .k{background:var(--kBg)}
+.septrend-tools button.on{background:#42586b;color:#fff}
+html:is([data-theme="dark"],[data-theme="sumi"],[data-theme="kon"],[data-theme="midori"]) .septrend-tools button.on{background:#7d99ae;color:#10181f}
+:root{--pair-usd:#8f6700;--sep:#8f6700}
+html[data-theme="sakura"] .hero-pos{background:rgba(0,0,0,.30)}
+#backupBanner{background:var(--sec)!important;color:var(--secText)!important}
 </style>
 </head>
 <body>
@@ -1256,7 +1267,7 @@ b,strong,.amt{font-variant-numeric:tabular-nums}
  </div>
  <div class="notice">個人管理用・口座とは未接続。報告書で確認を</div>
 </section>
-<footer id="appFooter">SWAP CALENDAR v124 · ローカル保存型</footer>
+<footer id="appFooter">SWAP CALENDAR v125 · ローカル保存型</footer>
 </main>
 <script>
 const KEY='swap-calendar-v3';
@@ -1326,7 +1337,7 @@ function cashflowTrendHtml(){const {jfx,hir,hirSrc}=cashMonths();const all=[...n
  const pts=show.map((r,i)=>(8+slot*i+slot/2).toFixed(1)+','+Y(r.cum).toFixed(1)).join(' ');
  g+=`<polyline points="${pts}" fill="none" stroke="${pairColor('USD/TRY')}" stroke-width="2.5" stroke-linejoin="round"/>`;
  const last=show[show.length-1];g+=`<circle cx="${(8+slot*(show.length-1)+slot/2).toFixed(1)}" cy="${Y(last.cum).toFixed(1)}" r="3.5" fill="${pairColor('USD/TRY')}"/><text class="cf-amt" fill="${pairColor('USD/TRY')}" x="${W-8}" y="14" text-anchor="end">JFX累計 ${esc(money(last.cum))}</text>`;
- const tab=`<div class="cftab mhead"><span>月</span><span>JFX差引</span><span>JFX累計</span><span>ヒロセ差額</span></div>`+show.map(r=>`<div class="cftab"><span>${r.m.slice(2).replace('-','/')}</span><span class="sep-color${r.j.net<0?' neg-amt':''}">${money(r.j.net)}${(r.j.dep||r.j.out)?`<small class="subln">入金 ${money(r.j.dep)}／出金・分配 ${money(r.j.out)}</small>`:''}</span><span class="sep-color${r.cum<0?' neg-amt':''}">${money(r.cum)}</span><span class="${(r.hir||0)<0?'neg-amt':''}" style="color:#5b7184">${r.hir==null?'—':money(r.hir)}</span></div>`).join('');
+ const tab=`<div class="cftab mhead"><span>月</span><span>JFX差引</span><span>JFX累計</span><span>ヒロセ差額</span></div>`+show.map(r=>`<div class="cftab"><span>${r.m.slice(2).replace('-','/')}</span><span class="sep-color${r.j.net<0?' neg-amt':''}">${money(r.j.net)}${(r.j.dep||r.j.out)?`<small class="subln">入金 ${money(r.j.dep)}／出金・分配 ${money(r.j.out)}</small>`:''}</span><span class="sep-color${r.cum<0?' neg-amt':''}">${money(r.cum)}</span><span class="${(r.hir||0)<0?'neg-amt':''}" style="color:var(--muted)">${r.hir==null?'—':money(r.hir)}</span></div>`).join('');
  return `<h3 style="margin:12px 0 4px">入出金の推移（月別）</h3><div class="cftrend"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="入出金の推移">${g}</svg></div><div class="cf-legend">棒＝月の差引　金線＝JFX累計</div>${tab}`}
 let assetDays=90;
 function assetBreakdown(b,from,to,first,last){const cash=cashNetRange(b,from,to);
@@ -3043,9 +3054,9 @@ function renderSwapForecast(){
 // v70: 利益の内訳（USD/TRY／その他／合算＋通貨ペア別・色分け・比率）。
 // 確定利益は決済記録＋日別入力で、取引カレンダー取込の残差補正を適用。
 // 合算は損益サマリーの確定合算（sumParts の gain）と一致させる。
-const PAIR_COLORS={'USD/TRY':'#9c7200','CHF/TRY':'#c62828','EUR/TRY':'#1e5fa8','TRY/JPY':'#5b7184','MXN/JPY':'#7d99ae','ZAR/JPY':'#42586b','USD/JPY':'#6b7a88','EUR/USD':'#5b7184','USD/CHF':'#7d99ae','CHF/JPY':'#42586b','EUR/JPY':'#6b7a88','GBP/JPY':'#5b7184','AUD/JPY':'#7d99ae','その他':'#8a94a0','取引カレンダー':'#8a94a0'}; // v121: CHF/TRY赤・EUR/TRY青・USD/TRY金、それ以外は無彩色
+const PAIR_COLORS={'USD/TRY':'#8f6700','CHF/TRY':'#c62828','EUR/TRY':'#1e5fa8','TRY/JPY':'#5b7184','MXN/JPY':'#5b7184','ZAR/JPY':'#42586b','USD/JPY':'#54687a','EUR/USD':'#5b7184','USD/CHF':'#5b7184','CHF/JPY':'#42586b','EUR/JPY':'#54687a','GBP/JPY':'#5b7184','AUD/JPY':'#5b7184','その他':'#54687a','取引カレンダー':'#54687a'}; // v125: 明るい画面で薄かった金・無彩色を少し濃く（色の意味は不変） // v121: CHF/TRY赤・EUR/TRY青・USD/TRY金、それ以外は無彩色
 const PAIR_COLORS_DARK={'CHF/TRY':'#ff7d6e','EUR/TRY':'#6ea8ff','USD/TRY':'#e9b93c','TRY/JPY':'#a9bccb','MXN/JPY':'#c7d6e2','ZAR/JPY':'#8fa5b8','USD/JPY':'#b9c4cd','EUR/USD':'#a9bccb','USD/CHF':'#c7d6e2','CHF/JPY':'#8fa5b8','EUR/JPY':'#b9c4cd','GBP/JPY':'#a9bccb','AUD/JPY':'#c7d6e2','その他':'#b9c4cd','取引カレンダー':'#b9c4cd'}; // v121: 暗い画面・濃色ヘッダー用に明るい濃淡へ
-const PAIR_PALETTE=['#5b7184','#7d99ae','#42586b','#8a94a0','#6b7a88','#9db3c4'];
+const PAIR_PALETTE=['#42586b','#5b7184','#33475c','#54687a','#4a6175','#5f7182']; // v125: 明るい画面で読める濃さに
 const PAIR_PALETTE_DARK=['#a9bccb','#c7d6e2','#8fa5b8','#b9c4cd','#9db3c4','#d7e3ec'];
 function isDarkTheme(){return ['dark','sumi','kon','midori'].includes(document.documentElement.dataset.theme)}
 function pairHash(pair){let h=0;for(const c of String(pair||''))h=(h*31+c.charCodeAt(0))>>>0;return h}
@@ -3358,7 +3369,7 @@ $('saveMargin').onclick=()=>{
 $('analysisYear').innerHTML=Array.from({length:11},(_,i)=>new Date().getFullYear()-5+i).map(y=>`<option>${y}</option>`).join('');$('analysisYear').value=new Date().getFullYear();$('analysisMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');$('analysisMonth').value=String(new Date().getMonth()+1);
 $('analysisYear').onchange=renderAnalysis;$('analysisMonth').onchange=renderAnalysis;$('analysisPeriod').onchange=renderAnalysis;
 const anStep=d=>{const p=$('analysisPeriod').value;let y=Number($('analysisYear').value),m=Number($('analysisMonth').value);if(p==='month'){m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}}else y+=d;const yo=[...$('analysisYear').options].map(o=>Number(o.value));if(y<yo[0]||y>yo[yo.length-1])return;$('analysisYear').value=String(y);$('analysisMonth').value=String(m);renderAnalysis()};$('anPrev').onclick=()=>anStep(-1);$('anNext').onclick=()=>anStep(1);
-$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:124,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
+$('exportData').onclick=()=>download('swap-calendar-backup-'+today()+'.json',JSON.stringify({app:'SWAP CALENDAR',version:125,exportedAt:new Date().toISOString(),data:db},null,2),'application/json',markBackup);
 $('goToday').onclick=()=>{currentMonth=today().slice(0,7);selectedDate=pickDate(currentMonth);render()};
 $('exportCsv').onclick=exportCsv;$('swJs').value=SW_JS;$('swJsCopy').onclick=()=>{(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(SW_JS):Promise.reject()).then(()=>toast('スクリプトをコピーしました')).catch(()=>{$('swJs').select();alert('テキストを選択しました。コピーしてください。')})};$('swIcs').onclick=swIcs;$('uiSwapRemind').checked=!(db.ui&&db.ui.swapRemind===false);$('uiSwapRemind').onchange=()=>{db.ui.swapRemind=$('uiSwapRemind').checked;persistQuiet();render()};$('helpBtn').onclick=openHelp;$('importBtn').onclick=()=>{setTab('trades');$('ocrAutoFile').click()};$('bkApply').onclick=bulkApply;if($('uiSepSettled'))$('uiSepSettled').onchange=()=>{db.ui.sepSettledBasis=$('uiSepSettled').checked;persistQuiet();render()};if($('uiCalTodayConfirm'))$('uiCalTodayConfirm').onchange=()=>{db.ui.calTodayConfirm=$('uiCalTodayConfirm').checked;persistQuiet();render();toast(db.ui.calTodayConfirm?'当日決済を今確定として扱います':'当日決済は明日確定に戻しました')};$('uiCompact').onchange=()=>{db.ui.compact=$('uiCompact').checked;applyUi();persistQuiet()};$('uiHints').onchange=()=>{db.ui.hideHints=$('uiHints').checked;applyUi();persistQuiet()};$('uiSwapDelay').onchange=()=>{db.ui.swapDelay=$('uiSwapDelay').checked;persistQuiet();render()};$('uiSwapHour').onchange=()=>{const v=Math.max(0,Math.min(23,Math.round(Number($('uiSwapHour').value))));db.ui.swapHour=Number.isFinite(v)?v:7;persistQuiet();render()};$('uiWeekSum').onchange=()=>{db.ui.weekSum=$('uiWeekSum').checked;persistQuiet();render()};$('uiCalSplit').onchange=()=>{db.ui.calSplit=$('uiCalSplit').checked;persistQuiet();render()};$('uiGoal').onchange=()=>{db.ui.goalMonth=Number($('uiGoal').value)||0;persistQuiet();render()};if($('uiEurZones'))$('uiEurZones').onchange=()=>{db.ui.eurZones=$('uiEurZones').value.trim();persistQuiet();render()};$('uiHeader').onchange=()=>{db.ui.headerMin=$('uiHeader').checked;applyUi();persistQuiet()};$('swParse').onclick=swParse;$('swText').addEventListener('paste',()=>setTimeout(swParse,60));$('swPaste').onclick=()=>{const fb=()=>{const ta=$('swText');ta.focus();ta.scrollIntoView({block:'center'});$('swPreview').innerHTML='<p class="muted">クリップボードを直接読み取れませんでした。上の欄を長押しして「ペースト」を選ぶと自動で解析します。</p>'};if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(t&&t.trim()){$('swText').value=t;swParse()}else fb()}).catch(fb);else fb()};$('dyParse').onclick=dyParse;$('dyText').addEventListener('paste',()=>setTimeout(dyParse,60));$('calibOn').onchange=()=>{db.calibOn=$('calibOn').checked;save()};if($('jfxRelayUrl'))$('jfxRelayUrl').onchange=()=>{db.jfxRelayUrl=$('jfxRelayUrl').value.trim();save()};$('calibReset').onclick=()=>{if(confirm('補正値をすべてリセットしますか？')){db.calib={};save()}};$('saveLinks').onclick=saveLinks;$('importCsvBtn').onclick=()=>$('importCsv').click();$('importCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCsv(await f.text())};
 bindImportDropPaste();$('ocrMarginBtn').onclick=()=>$('ocrMarginFile').click();$('ocrRateBtn').onclick=()=>$('ocrRateFile').click();
@@ -3378,7 +3389,7 @@ let lastSwapDay=swapToday();setInterval(()=>{const n=swapToday();if(n!==lastSwap
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyUi();render()})}catch{}
 render();
 renderUiSettings();
-try{const _v='124',_prev=localStorage.getItem('swap-calendar-lastversion');if(_prev!==_v){if(_prev||(db.settlements&&db.settlements.length)||(db.trades&&db.trades.length)){toast('v124に更新されました');const _f=$('appFooter');if(_f)_f.textContent='SWAP CALENDAR v124 · ローカル保存型（v124に更新されました）'}localStorage.setItem('swap-calendar-lastversion',_v)}}catch{} // v104: 更新反映表示（初回だけ）
+try{const _v='125',_prev=localStorage.getItem('swap-calendar-lastversion');if(_prev!==_v){if(_prev||(db.settlements&&db.settlements.length)||(db.trades&&db.trades.length)){toast('v125に更新されました');const _f=$('appFooter');if(_f)_f.textContent='SWAP CALENDAR v125 · ローカル保存型（v125に更新されました）'}localStorage.setItem('swap-calendar-lastversion',_v)}}catch{} // v104: 更新反映表示（初回だけ）
 maybeAutoFetch();
 setInterval(()=>{if(document.visibilityState==='visible')maybeAutoFetch()},60*1000);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{})}
